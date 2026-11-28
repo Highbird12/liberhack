@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -33,6 +34,7 @@ builder.Services.AddDefaultIdentity<IdentityUser>(o =>
     })
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddErrorDescriber<TranslatedIdentityErrors>()
     .AddSignInManager<LockoutSignInManager>();
 
 builder.Services.AddHttpClient(ResendEmailSender.HttpClientName, c =>
@@ -78,7 +80,16 @@ if (!string.IsNullOrEmpty(gid) && !string.IsNullOrEmpty(gsecret))
         o.ClaimActions.MapJsonKey("email_verified", "email_verified");
     });
 
-builder.Services.AddControllersWithViews();
+// Bulgarian and English (Services/Localization.cs): texts from Resources/bg.json, the choice kept in a cookie,
+// Bulgarian for a first visit unless Site:DefaultLanguage is "en".
+builder.Services.AddSingleton<IStringLocalizerFactory, TextLocalizerFactory>();
+builder.Services.AddLocalization();
+var defaultLanguage = Languages.Default(builder.Configuration);
+builder.Services.Configure<RequestLocalizationOptions>(o => Languages.Configure(o, defaultLanguage));
+
+builder.Services.AddControllersWithViews(o => Validation.Configure(o.ModelBindingMessageProvider))
+    // form labels ([Display]) and validation messages go through the same texts
+    .AddDataAnnotationsLocalization(o => o.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(SiteText)));
 
 // Admin uploads: Supabase Storage when Storage:Supabase:Url and :Key are set (needed on a host,
 // whose disk is wiped on every deploy), otherwise the local wwwroot/uploads folder.
@@ -106,12 +117,14 @@ if (!app.Environment.IsDevelopment())
 }
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+app.UseRequestLocalization();
 app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
 app.MapRazorPages();
+app.MapGet("/language/{lang}", Languages.Switch);   // the EN / БГ switch
 app.Run();
 
 // Lets the test project start the app (WebApplicationFactory<Program>).

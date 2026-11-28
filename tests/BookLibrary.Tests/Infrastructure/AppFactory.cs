@@ -65,6 +65,8 @@ public class AppFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("ConnectionStrings:Default", DatabaseConnectionString);
         builder.UseSetting("Admin:Email", AdminEmail);
         builder.UseSetting("Admin:Password", AdminPassword);
+        // The site defaults to Bulgarian; the tests check English texts unless they switch language (see LanguageTests).
+        builder.UseSetting("Site:DefaultLanguage", "en");
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<IFileStorage>();

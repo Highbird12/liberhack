@@ -18,6 +18,12 @@ Live at https://book-library-jsmg.onrender.com (Render service `book-library`, a
 - `tests/BookLibrary.Tests/`: xUnit tests; `AppFactory` starts the app on a throwaway database, `Browser` fills in forms with their anti-forgery token.
 - `Dockerfile`: the image Render builds.
 - Log in / Register / password pages: ASP.NET Identity's built-in pages, put on the site layout by `Areas/Identity/Pages/Account/_ViewStart.cshtml`; `_Layout.cshtml` recognises them by route and gives them the dark look and video, and loads Identity's own jQuery (its validation partial expects the layout to). `Areas/Identity/Pages/Account/ExternalLogin.cshtml(.cs)` replaces the built-in Google page: new Google users are created already confirmed (Google verified the email), and Google is never linked automatically to an existing account.
+- Two languages (Bulgarian default, БГ / EN switch kept in a cookie): `Services/Localization.cs` + `Resources/bg.json`. Write all text in English and translate it:
+  - in views `@T["..."]`, in C# `Texts.T("...")`, in browser scripts `t('...')`;
+  - form fields get `[Display(Name = ...)]` and `ErrorMessage = Validation.*`;
+  - add the Bulgarian to `bg.json` (`"text"` or `"script"`). `TranslationFileTests` fails on a missing one.
+  - The tests run in English (`AppFactory`); `LanguageTests` checks Bulgarian.
+  - The Log in, Register, Log out, Lockout, Access denied and password pages are our own copies under `Areas/Identity/Pages/Account/`, so they can be translated.
 - Landing page and dark look: `Views/Home/Index.cshtml` + `wwwroot/landing/`, shared header `Views/Shared/_VibeHeader.cshtml`; a page using the site layout turns on the dark look with `ViewData["Vibe"] = true` (`wwwroot/css/vibe.css`, scoped to `body.vibe`).
 
 ## Run and check
@@ -29,6 +35,7 @@ Live at https://book-library-jsmg.onrender.com (Render service `book-library`, a
   `ConnectionStrings:Default`, `Admin:Email`, `Admin:Password`, `Storage:Supabase:Url`, `Storage:Supabase:Key`, optional `Storage:Supabase:Bucket`,
   `Email:Resend:ApiKey`, `Email:From`, optional `Email:RequestsPer15Minutes`.
   optional `Google:ClientId`, `Google:ClientSecret` (turn on "Continue with Google"; read once at start, so changing them needs a restart).
+  optional `Site:DefaultLanguage` (`en` for English; otherwise Bulgarian; read once at start).
 - Email (`Services/Email.cs`) goes through Resend's web API, never SMTP (Render's free plan blocks SMTP ports). With the email settings present, new accounts must confirm their email and "Forgot password" sends a link; without them nothing is sent. Settings that change behaviour are read lazily (options, per request) so the tests can switch them with `UseSetting`.
 
 ## Rules

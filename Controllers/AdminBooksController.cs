@@ -60,7 +60,7 @@ public class AdminBooksController : Controller
 
         _db.Books.Add(book);
         await _db.SaveChangesAsync();
-        TempData["Msg"] = $"Added \"{book.Title}\".";
+        TempData["Msg"] = Texts.T("Added \"{0}\".", book.Title);
         return RedirectToAction(nameof(Index));
     }
 
@@ -136,7 +136,7 @@ public class AdminBooksController : Controller
         await _db.SaveChangesAsync();
         // Old files are removed only after the book points at the new ones.
         foreach (var url in oldFiles) await _storage.DeleteAsync(url);
-        TempData["Msg"] = $"Saved \"{book.Title}\".";
+        TempData["Msg"] = Texts.T("Saved \"{0}\".", book.Title);
         return RedirectToAction(nameof(Index));
     }
 
@@ -162,7 +162,7 @@ public class AdminBooksController : Controller
         await _storage.DeleteAsync(book.EnglishPdf);
         await _storage.DeleteAsync(book.BulgarianPdf);
 
-        TempData["Msg"] = $"Deleted \"{book.Title}\".";
+        TempData["Msg"] = Texts.T("Deleted \"{0}\".", book.Title);
         return RedirectToAction(nameof(Index));
     }
 
@@ -183,13 +183,13 @@ public class AdminBooksController : Controller
         {
             var ext = Path.GetExtension(form.Cover.FileName).ToLowerInvariant();
             if (!CoverExtensions.Contains(ext) || !form.Cover.ContentType.StartsWith("image/"))
-                ModelState.AddModelError(nameof(form.Cover), "The cover must be a .png, .jpg or .webp image.");
+                ModelState.AddModelError(nameof(form.Cover), Texts.T("The cover must be a .png, .jpg or .webp image."));
             else if (form.Cover.Length == 0)
-                ModelState.AddModelError(nameof(form.Cover), "The cover file is empty.");
+                ModelState.AddModelError(nameof(form.Cover), Texts.T("The cover file is empty."));
         }
 
-        ValidatePdf(form.Pdf, nameof(form.Pdf), "The English book must be a PDF file.");
-        ValidatePdf(form.BulgarianPdf, nameof(form.BulgarianPdf), "The Bulgarian translation must be a PDF file.");
+        ValidatePdf(form.Pdf, nameof(form.Pdf), Texts.T("The English book must be a PDF file."));
+        ValidatePdf(form.BulgarianPdf, nameof(form.BulgarianPdf), Texts.T("The Bulgarian translation must be a PDF file."));
     }
 
     void ValidatePdf(IFormFile? file, string field, string message)

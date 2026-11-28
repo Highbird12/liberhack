@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using BookLibrary.Services;
 
 namespace BookLibrary.Models;
 
@@ -8,16 +9,16 @@ public class BookForm
 {
     public int Id { get; set; }
 
-    [Required, StringLength(200)]
+    [Required(ErrorMessage = Validation.Required), StringLength(200, ErrorMessage = Validation.MaxLength), Display(Name = "Title")]
     public string Title { get; set; } = "";
 
-    [Required, StringLength(200)]
+    [Required(ErrorMessage = Validation.Required), StringLength(200, ErrorMessage = Validation.MaxLength), Display(Name = "Author")]
     public string Author { get; set; } = "";
 
-    [Required, StringLength(100)]
+    [Required(ErrorMessage = Validation.Required), StringLength(100, ErrorMessage = Validation.MaxLength), Display(Name = "Nationality")]
     public string Nationality { get; set; } = "";
 
-    [StringLength(4000)]
+    [StringLength(4000, ErrorMessage = Validation.MaxLength), Display(Name = "Summary")]
     public string? Summary { get; set; }
 
     [Display(Name = "Year first published")]
@@ -25,7 +26,7 @@ public class BookForm
     public int? Year { get; set; }
 
     [Display(Name = "Original language")]
-    [StringLength(60)]
+    [StringLength(60, ErrorMessage = Validation.MaxLength)]
     public string? Language { get; set; }
 
     [Display(Name = "Hidden (only admins can see this book)")]

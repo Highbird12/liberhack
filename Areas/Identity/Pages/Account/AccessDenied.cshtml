@@ -1,0 +1,10 @@
+@page
+@model BookLibrary.Areas.Identity.Pages.Account.AccessDeniedModel
+@{
+    ViewData["Title"] = T["Access denied"].Value;
+}
+<h1>@ViewData["Title"]</h1>
+<div>
+    <p class="text-danger">@T["You do not have access to this resource."]</p>
+    <a class="btn btn-primary" href="/">@T["Home"]</a>
+</div>

@@ -4,16 +4,17 @@
   ViewData["Nav"] = "home";
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@BookLibrary.Services.Languages.Current">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Book Library</title>
+  <title>@T["Book Library"]</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link href="https://db.onlinewebfonts.com/c/8cb707a9b8a73f8a7403336b861c3074?family=BubbledotICG-FinePos" rel="stylesheet" />
   <link href="~/landing/styles.css" rel="stylesheet" asp-append-version="true" />
+  <partial name="_ScriptTexts" />
 </head>
 <body class="landing">
   <div class="bg" aria-hidden="true">
@@ -26,19 +27,18 @@
     <partial name="_VibeHeader" />
 
     <main class="hero">
-      <p class="eyebrow anim" style="--d: 0.05s"><span class="eyebrow-dot" aria-hidden="true"></span>The ultimate open source library</p>
+      <p class="eyebrow anim" style="--d: 0.05s"><span class="eyebrow-dot" aria-hidden="true"></span>@T["The ultimate open source library"]</p>
 
       <h1 class="headline">
-        <span>Books Worth Reading</span>
-        <span>In Bulgarian</span>
+        <span>@T["Books Worth Reading"]</span>
+        <span>@T["In Bulgarian"]</span>
       </h1>
 
       <p class="subhead anim" style="--d: 0.28s">
-        A free library of classic books, and a place to submit Bulgarian translations of books that have none.
-        Every translation is reviewed before it is published.
+        @T["A free library of classic books, and a place to submit Bulgarian translations of books that have none. Every translation is reviewed before it is published."]
       </p>
 
-      <a class="cta anim-pulse" style="--d: 0.4s" href="/Library">Browse the library</a>
+      <a class="cta anim-pulse" style="--d: 0.4s" href="/Library">@T["Browse the library"]</a>
     </main>
   </div>
 

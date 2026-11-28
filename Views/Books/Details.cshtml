@@ -11,16 +11,16 @@
   var minePending = mine?.Status == TranslationStatus.Pending;
 }
 @if (TempData["Msg"] is string msg) { <div class="alert alert-success">@msg</div> }
-<a class="back-link" asp-controller="Home" asp-action="Library">&larr; Back to library</a>
+<a class="back-link" asp-controller="Home" asp-action="Library">&larr; @T["Back to library"]</a>
 <div class="book-details-grid">
   <div class="book-details-cover">
     @if (!string.IsNullOrEmpty(Model.CoverUrl))
     {
-      <img src="@Model.CoverUrl" alt="Cover of @Model.Title" />
+      <img src="@Model.CoverUrl" alt="@T["Cover of {0}", Model.Title]" />
     }
     else
     {
-      <p>Cover unavailable</p>
+      <p>@T["Cover unavailable"]</p>
     }
   </div>
 
@@ -28,59 +28,59 @@
     <h1>@Model.Title</h1>
     <p class="book-details-byline">
       @Model.Author, @Model.Nationality@(Model.Year is int y ? $", {y}" : "")
-      @if (!string.IsNullOrEmpty(Model.Language)) { <br /><span>Original language: @Model.Language</span> }
+      @if (!string.IsNullOrEmpty(Model.Language)) { <br /><span>@T["Original language: {0}", Model.Language]</span> }
     </p>
     @if (Model.Hidden)
     {
-      <div class="alert alert-secondary">This book is hidden. Only admins can see it. Uncheck "Hidden" in Manage books to publish it.</div>
+      <div class="alert alert-secondary">@T["This book is hidden. Only admins can see it. Uncheck \"Hidden\" in Manage books to publish it."]</div>
     }
     <p class="book-details-description">@Model.Summary</p>
     @if (minePending)
     {
       <div class="alert alert-secondary">
-        Your translation of this book is waiting for review. You can follow it on <a asp-action="Mine">My translations</a>.
+        @T["Your translation of this book is waiting for review. You can follow it on"] <a asp-action="Mine">@T["My translations"]</a>.
       </div>
     }
     else if (mine?.Status == TranslationStatus.Rejected && bg == null)
     {
       <div class="alert alert-warning">
-        Your translation was not accepted.
+        @T["Your translation was not accepted."]
         @if (!string.IsNullOrEmpty(mine.RejectionReason))
         {
-          <div class="mt-1 book-translation-reason"><strong>Reason:</strong> @mine.RejectionReason</div>
+          <div class="mt-1 book-translation-reason"><strong>@T["Reason:"]</strong> @mine.RejectionReason</div>
         }
-        <div class="mt-1">You can fix it and send a new version.</div>
+        <div class="mt-1">@T["You can fix it and send a new version."]</div>
       </div>
     }
     <div class="book-details-actions">
       @if (!string.IsNullOrEmpty(Model.BulgarianPdf))
       {
-        <a class="btn btn-success" href="@Model.BulgarianPdf" target="_blank">Read Bulgarian PDF</a>
+        <a class="btn btn-success" href="@Model.BulgarianPdf" target="_blank">@T["Read Bulgarian PDF"]</a>
       }
       @if (bg != null)
       {
-        <a class="btn btn-success" asp-action="Details" asp-route-id="@Model.Id" asp-route-read="true">Read in Bulgarian</a>
+        <a class="btn btn-success" asp-action="Details" asp-route-id="@Model.Id" asp-route-read="true">@T["Read in Bulgarian"]</a>
       }
       else if (!minePending)
       {
-        <a class="btn btn-outline-primary" asp-action="Submit" asp-route-id="@Model.Id">@(mine?.Status == TranslationStatus.Rejected ? "Send a new version" : "Translate to Bulgarian")</a>
+        <a class="btn btn-outline-primary" asp-action="Submit" asp-route-id="@Model.Id">@(mine?.Status == TranslationStatus.Rejected ? T["Send a new version"] : T["Translate to Bulgarian"])</a>
       }
       @if (!string.IsNullOrEmpty(Model.EnglishPdf))
       {
-        <a class="btn btn-outline-primary" href="@Model.EnglishPdf" target="_blank">Read in English</a>
+        <a class="btn btn-outline-primary" href="@Model.EnglishPdf" target="_blank">@T["Read in English"]</a>
       }
     </div>
   </div>
 
   <aside class="book-ai-panel" aria-labelledby="book-ai-title">
-    <h2 id="book-ai-title"><span aria-hidden="true">✦</span> AI Summary</h2>
+    <h2 id="book-ai-title"><span aria-hidden="true">✦</span> @T["AI Summary"]</h2>
     <div class="book-ai-section">
-      <h3>Spoiler-free summary</h3>
-      <p>AI summary generation is unavailable.</p>
+      <h3>@T["Spoiler-free summary"]</h3>
+      <p>@T["AI summary generation is unavailable."]</p>
     </div>
     <div class="book-ai-section">
-      <h3>Key literary themes</h3>
-      <p>No AI-generated themes are available for this book.</p>
+      <h3>@T["Key literary themes"]</h3>
+      <p>@T["No AI-generated themes are available for this book."]</p>
     </div>
   </aside>
 </div>

@@ -129,6 +129,29 @@ How it behaves (`Areas/Identity/Pages/Account/ExternalLogin.cshtml.cs`, which re
 - Google must report the email as verified, otherwise no account is created.
 - The automated tests cover our side (the button, the redirect to Google, and every case above, using a stand-in for Google's reply). They cannot talk to the real Google, so the first real sign-in needs trying by hand.
 
+## Languages (Bulgarian and English)
+The site's own text is in Bulgarian and English. Book titles, authors and summaries stay as the admin typed them.
+
+- A first visit is in **Bulgarian**. The **БГ / EN** switch in the header changes the language and goes back to the same page. The choice is kept in a cookie for a year. The browser's language is ignored, so the first visit always gets the default.
+- To make English the default instead, set `Site:DefaultLanguage` to `en` (on Render: `Site__DefaultLanguage`). This is read once at start, so it needs a restart.
+- Everything is written in English in the code, and `Resources/bg.json` holds the Bulgarian for each text. The file has two parts:
+  - `"text"` is for the pages, the messages and the form errors.
+  - `"script"` is for the few texts that the browser scripts show (map, menu, bookshelf).
+  - A text missing from the file shows in English. A test (`TranslationFileTests`) fails when a text in the code has no Bulgarian, or when a translation loses a `{0}`.
+- How to add text:
+  - In a view: `@T["English text"]`.
+  - In C# code: `Texts.T("English text")`.
+  - In a browser script: `t('English text')`.
+  - Then add the Bulgarian to `Resources/bg.json`.
+  - Form fields: give `[Display(Name = "...")]` and an `ErrorMessage` (the constants in `Validation`, `Services/Localization.cs`), otherwise the message stays English.
+- Translated:
+  - All site pages.
+  - Log in, Register, Log out, Lockout, Access denied and the password pages, with their messages.
+  - Identity's password rules and the password reset email.
+- Still English: the account settings pages (Manage your account), which are Identity's built-in pages.
+- The pixel headline fonts have no Cyrillic letters. Bulgarian headlines use DotGothic16 (`wwwroot/landing/fonts/DotGothic16-Cyrillic.woff2`, free licence next to it). It loads only for Cyrillic letters.
+- On the map, country names come from the browser's own Bulgarian names (`Intl.DisplayNames`).
+
 ## Features
 
 **Everyone**
@@ -139,6 +162,7 @@ How it behaves (`Areas/Identity/Pages/Account/ExternalLogin.cshtml.cs`, which re
   - The King in Yellow is built into `wwwroot/js/shelf.js` (the `BUILT_IN` list) with its real photographed spine; it is not a library book. Remove it there if you no longer want it.
 - Book page: author, year, original language, summary, **Read in English** (PDF, shown only if the book has one), and **Read in Bulgarian** once a translation is approved.
 - **Manage books** (list, add / edit, delete), **Users**, **Translation requests** (and Review), **My translations**, **the book page** and **Translate to Bulgarian** also use the landing page's look with the video behind them (the book page keeps its own `book-details-theme` class too). The admin pages share a row of tabs (`Views/Shared/_AdminTabs.cshtml`) to move between Manage books, Users and Translation requests. The account settings pages keep the normal look.
+- **Bulgarian and English** (see Languages): the БГ / EN switch is in the header of every page.
 - **Log in, Register and the password pages** share the landing page's look: the background video, the shared header and dark glass cards. The account settings pages (Manage your account) use the normal site look.
 - **Continue with Google** on the Log in and Register pages, when set up (see Google login).
 - Accounts: after 5 wrong passwords in a row an account is locked for 10 minutes. With email set up (see Email), new accounts confirm their email address and "Forgot your password?" emails a reset link; without it, an admin creates reset links.
@@ -180,7 +204,8 @@ How it behaves (`Areas/Identity/Pages/Account/ExternalLogin.cshtml.cs`, which re
 - `Dockerfile`, `.dockerignore`: build and run the app in a container (Render)
 - `Services/FileStorage.cs`: where admin uploads are kept (Supabase Storage or the local folder)
 - `Services/LockoutSignInManager.cs`: counts wrong passwords so accounts lock after 5
-- `Areas/Identity/Pages/Account/ForgotPassword.cshtml`: replaces the built-in forgot-password page
+- `Areas/Identity/Pages/Account/`: our own copies of the Log in, Register, Log out, Lockout, Access denied, ForgotPassword (and its confirmation), ResetPassword (and its confirmation) and Google (`ExternalLogin`) pages. They replace Identity's built-in pages so they can be translated, and behave the same way.
+- `Services/Localization.cs`, `Resources/bg.json`: the two languages (see Languages); `Views/Shared/_LanguageSwitch.cshtml` is the БГ / EN switch, `_ScriptTexts.cshtml` gives the browser scripts their Bulgarian texts
 - `tests/BookLibrary.Tests/`: automated tests; `.github/workflows/tests.yml` runs them on GitHub
 - `Data/`: `ApplicationDbContext`, `DatabaseConfig` (reads the connection string), `SeedData` (migrations, sample books, admin account), `Migrations/`
 - `Views/`: Razor pages for each controller
@@ -242,6 +267,8 @@ Items 1 to 7 are merged into `main` (pull request #1). Item 8 is on the branch `
 19. **Landing page**, the dark library, and the same look on the Log in and Register pages.
 20. **Continue with Google** (see Google login): accounts are created already confirmed, and never linked automatically to an existing account.
 21. **Bookshelf fills itself**: every visible library book with a cover stands on it, with a spine made from the cover.
+22. **Same look everywhere**: Manage books, Users, Translation requests, the book page and Translate to Bulgarian use the landing page's look, with tabs between the admin pages.
+23. **Bulgarian and English** (see Languages): Bulgarian by default, with a БГ / EN switch.
 
 ## Not done yet
 - A domain for email: until one is verified in Resend, emails only reach the Resend account's own address.

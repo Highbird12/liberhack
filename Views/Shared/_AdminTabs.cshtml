@@ -8,8 +8,8 @@
   string Cls(string name) => name == tab ? "admin-tab active" : "admin-tab";
   string? Current(string name) => name == tab ? "page" : null;
 }
-<nav class="admin-tabs" aria-label="Admin pages">
-  <a class="@Cls("books")" aria-current="@Current("books")" asp-controller="AdminBooks" asp-action="Index">Manage books</a>
-  <a class="@Cls("users")" aria-current="@Current("users")" asp-controller="AdminUsers" asp-action="Index">Users</a>
-  <a class="@Cls("requests")" aria-current="@Current("requests")" asp-controller="Admin" asp-action="Index">Translation requests</a>
+<nav class="admin-tabs" aria-label="@T["Admin pages"]">
+  <a class="@Cls("books")" aria-current="@Current("books")" asp-controller="AdminBooks" asp-action="Index">@T["Manage books"]</a>
+  <a class="@Cls("users")" aria-current="@Current("users")" asp-controller="AdminUsers" asp-action="Index">@T["Users"]</a>
+  <a class="@Cls("requests")" aria-current="@Current("requests")" asp-controller="Admin" asp-action="Index">@T["Translation requests"]</a>
 </nav>

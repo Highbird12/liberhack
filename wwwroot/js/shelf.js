@@ -1,12 +1,15 @@
 // Bookshelf page (Views/Home/Shelf.cshtml): books stand spine out on a 3D shelf; the active one turns to show its cover,
 // and clicking the cover opens a detail sheet that grows out of it. One requestAnimationFrame loop plus the Web Animations API.
 (() => {
+  // Texts in the page's language: window.L10N holds the Bulgarian ones (Views/Shared/_ScriptTexts.cshtml).
+  const t = text => (window.L10N || {})[text] ?? text;
+
   // Books built into the shelf. Their image is a photo of the whole book (back, spine, front); spine and cover are
   // boxes cut out of it: x, y, w, h in image pixels.
   const BUILT_IN = [
     {
-      kind: 'sheet', title: 'The King in Yellow', author: 'R. W. Chambers', year: 1895, meta: '1895 / Horror',
-      synopsis: 'A forbidden play passes from reader to reader, and anyone who reads it begins to lose their grip on the world they know.',
+      kind: 'sheet', title: 'The King in Yellow', author: 'R. W. Chambers', year: 1895, meta: `1895 / ${t('Horror')}`,
+      synopsis: t('A forbidden play passes from reader to reader, and anyone who reads it begins to lose their grip on the world they know.'),
       image: '/shelf/king-in-yellow.png', size: [535, 400], spine: [230, 0, 68, 400], cover: [304, 0, 230, 400],
     },
   ];
@@ -269,9 +272,9 @@
     $('.d-title', detail).textContent = b.title;
     $('.d-meta', detail).textContent = b.meta;
     $('.d-syn', detail).textContent = b.synopsis;
-    $('.d-credit', detail).textContent = b.author ? `Written by ${b.author}.` : '';
+    $('.d-credit', detail).textContent = b.author ? t('Written by {0}.').replace('{0}', b.author) : '';
     const cta = $('.cta', detail);
-    cta.textContent = b.url ? 'Open the book' : 'Browse the library';
+    cta.textContent = b.url ? t('Open the book') : t('Browse the library');
     cta.href = b.url || '/Library';
     // The poster takes the cover's proportions: 474 wide, as tall as the cover needs
     const PW = 474, PH = Math.round(PW / b.aspect);

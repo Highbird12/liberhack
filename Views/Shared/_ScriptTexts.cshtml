@@ -1,0 +1,8 @@
+@*
+  Texts the browser scripts show (shelf, phone menu, world map), in Bulgarian when the page is in Bulgarian.
+  Scripts read them through window.L10N and fall back to their own English.
+*@
+@if (BookLibrary.Services.Languages.IsBulgarian)
+{
+  <script>window.L10N = @Html.Raw(BookLibrary.Services.Translations.BulgarianScriptJson);</script>
+}

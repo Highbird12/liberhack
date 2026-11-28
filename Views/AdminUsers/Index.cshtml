@@ -1,6 +1,6 @@
 @model List<BookLibrary.Controllers.AdminUsersController.UserRow>
 @{
-  ViewData["Title"] = "Users";
+  ViewData["Title"] = T["Users"].Value;
   ViewData["Vibe"] = true;    // the landing page's dark look, with its video behind the page
   ViewData["Video"] = true;
   ViewData["AdminTab"] = "users";
@@ -12,67 +12,67 @@
 @if (TempData["ResetLink"] is string link)
 {
   <div class="alert alert-info">
-    <div class="mb-2">Password reset link for <strong>@TempData["ResetEmail"]</strong>. Send it to them personally (it works once and expires after a day). They open it, type their email and a new password.</div>
+    <div class="mb-2">@T["Password reset link for"] <strong>@TempData["ResetEmail"]</strong>. @T["Send it to them personally (it works once and expires after a day). They open it, type their email and a new password."]</div>
     <div class="input-group">
       <input id="reset-link" class="form-control" value="@link" readonly />
-      <button class="btn btn-outline-secondary" type="button" onclick="navigator.clipboard.writeText(document.getElementById('reset-link').value); this.textContent='Copied';">Copy</button>
+      <button class="btn btn-outline-secondary" type="button" onclick="navigator.clipboard.writeText(document.getElementById('reset-link').value); this.textContent=this.dataset.copied;" data-copied="@T["Copied"]">@T["Copy"]</button>
     </div>
   </div>
 }
-<h1 class="mb-4">Users</h1>
+<h1 class="mb-4">@T["Users"]</h1>
 <form method="get" class="row g-2 mb-4" role="search" style="max-width:40rem">
   <div class="col">
-    <input type="search" name="q" value="@q" class="form-control" placeholder="Search by email" aria-label="Search by email" />
+    <input type="search" name="q" value="@q" class="form-control" placeholder="@T["Search by email"]" aria-label="@T["Search by email"]" />
   </div>
-  <div class="col-auto"><button class="btn btn-primary">Search</button></div>
+  <div class="col-auto"><button class="btn btn-primary">@T["Search"]</button></div>
 </form>
 @if (!Model.Any())
 {
-  <div class="glass"><p>@(string.IsNullOrEmpty(q) ? "No users yet." : "No users match that email.")</p></div>
+  <div class="glass"><p>@(string.IsNullOrEmpty(q) ? T["No users yet."] : T["No users match that email."])</p></div>
 }
 else
 {
   <div class="glass table-responsive">
     <table class="table align-middle">
-      <tr><th>Email</th><th>Role</th><th>Status</th><th>Translations</th><th></th></tr>
+      <tr><th>@T["Email"]</th><th>@T["Role"]</th><th>@T["Status"]</th><th>@T["Translations"]</th><th></th></tr>
       @foreach (var u in Model)
       {
         <tr>
-          <td>@u.Email @if (u.IsSelf) { <span class="text-muted small">(you)</span> }</td>
+          <td>@u.Email @if (u.IsSelf) { <span class="text-muted small">(@T["you"])</span> }</td>
           <td>
-            @if (u.IsAdmin) { <span class="badge text-bg-warning">Admin</span> } else { <span class="text-muted">User</span> }
-            @if (u.IsConfiguredAdmin) { <div class="small text-muted">set in server settings</div> }
+            @if (u.IsAdmin) { <span class="badge text-bg-warning">@T["Admin"]</span> } else { <span class="text-muted">@T["User"]</span> }
+            @if (u.IsConfiguredAdmin) { <div class="small text-muted">@T["set in server settings"]</div> }
           </td>
           <td>
-            @if (u.IsBlocked) { <span class="badge text-bg-danger">Blocked</span> }
-            else if (u.LockedUntil is DateTimeOffset until) { <span class="badge text-bg-secondary">Locked after wrong passwords</span> <div class="small text-muted">until @until.ToLocalTime().ToString("HH:mm")</div> }
-            else { <span class="text-muted">Active</span> }
-            @if (!u.EmailConfirmed) { <div><span class="badge text-bg-light">Email not confirmed</span></div> }
+            @if (u.IsBlocked) { <span class="badge text-bg-danger">@T["Blocked"]</span> }
+            else if (u.LockedUntil is DateTimeOffset until) { <span class="badge text-bg-secondary">@T["Locked after wrong passwords"]</span> <div class="small text-muted">@T["until {0}", until.ToLocalTime().ToString("HH:mm")]</div> }
+            else { <span class="text-muted">@T["Active"]</span> }
+            @if (!u.EmailConfirmed) { <div><span class="badge text-bg-light">@T["Email not confirmed"]</span></div> }
           </td>
           <td>@u.Translations</td>
           <td class="text-end">
             <div class="d-flex flex-wrap gap-1 justify-content-end">
               @if (!u.IsAdmin)
               {
-                <form method="post" asp-action="MakeAdmin" asp-route-id="@u.Id"><button class="btn btn-sm btn-outline-primary">Make admin</button></form>
+                <form method="post" asp-action="MakeAdmin" asp-route-id="@u.Id"><button class="btn btn-sm btn-outline-primary">@T["Make admin"]</button></form>
               }
               else if (!u.IsSelf && !u.IsConfiguredAdmin)
               {
-                <form method="post" asp-action="RemoveAdmin" asp-route-id="@u.Id"><button class="btn btn-sm btn-outline-secondary">Remove admin</button></form>
+                <form method="post" asp-action="RemoveAdmin" asp-route-id="@u.Id"><button class="btn btn-sm btn-outline-secondary">@T["Remove admin"]</button></form>
               }
               @if (u.IsBlocked || u.LockedUntil != null)
               {
-                <form method="post" asp-action="Unblock" asp-route-id="@u.Id"><button class="btn btn-sm btn-outline-success">Unblock</button></form>
+                <form method="post" asp-action="Unblock" asp-route-id="@u.Id"><button class="btn btn-sm btn-outline-success">@T["Unblock"]</button></form>
               }
               else if (!u.IsSelf && !u.IsAdmin)
               {
-                <form method="post" asp-action="Block" asp-route-id="@u.Id" onsubmit="return confirm('Block this user? They will be logged out and cannot log in until unblocked.');"><button class="btn btn-sm btn-outline-danger">Block</button></form>
+                <form method="post" asp-action="Block" asp-route-id="@u.Id" data-confirm="@T["Block this user? They will be logged out and cannot log in until unblocked."]" onsubmit="return confirm(this.dataset.confirm);"><button class="btn btn-sm btn-outline-danger">@T["Block"]</button></form>
               }
               @if (!u.EmailConfirmed)
               {
-                <form method="post" asp-action="ConfirmEmail" asp-route-id="@u.Id"><button class="btn btn-sm btn-outline-secondary">Confirm email</button></form>
+                <form method="post" asp-action="ConfirmEmail" asp-route-id="@u.Id"><button class="btn btn-sm btn-outline-secondary">@T["Confirm email"]</button></form>
               }
-              <form method="post" asp-action="ResetLink" asp-route-id="@u.Id"><button class="btn btn-sm btn-outline-dark">Password reset link</button></form>
+              <form method="post" asp-action="ResetLink" asp-route-id="@u.Id"><button class="btn btn-sm btn-outline-dark">@T["Password reset link"]</button></form>
             </div>
           </td>
         </tr>

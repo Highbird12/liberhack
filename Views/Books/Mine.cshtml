@@ -1,15 +1,15 @@
 @model List<BookLibrary.Models.Translation>
 @{
-  ViewData["Title"] = "My translations";
+  ViewData["Title"] = T["My translations"].Value;
   ViewData["Vibe"] = true;    // the landing page's dark look
   ViewData["Video"] = true;   // and its video behind the page
   ViewData["Nav"] = "mine";
 }
-<h1>My translations</h1>
+<h1>@T["My translations"]</h1>
 @if (!Model.Any())
 {
   <div class="glass">
-    <p>You haven't submitted any translations yet. Open a book without a Bulgarian translation and click <strong>Translate to Bulgarian</strong>.</p>
+    <p>@T["You haven't submitted any translations yet. Open a book without a Bulgarian translation and click"] <strong>@T["Translate to Bulgarian"]</strong>.</p>
   </div>
 }
 else
@@ -18,7 +18,7 @@ else
   var pendingBooks = Model.Where(t => t.Status == TranslationStatus.Pending).Select(t => t.BookId).ToHashSet();
   <div class="glass table-responsive">
     <table class="table align-middle">
-      <tr><th>Book</th><th>Submitted</th><th>Status</th><th></th></tr>
+      <tr><th>@T["Book"]</th><th>@T["Submitted"]</th><th>@T["Status"]</th><th></th></tr>
       @foreach (var t in Model)
       {
         <tr>
@@ -27,20 +27,20 @@ else
           <td>
             @switch (t.Status)
             {
-              case TranslationStatus.Pending: <span class="badge text-bg-secondary">Waiting for review</span> break;
-              case TranslationStatus.Approved: <span class="badge text-bg-success">Published</span> break;
-              case TranslationStatus.Rejected: <span class="badge text-bg-danger">Rejected</span> break;
-              case TranslationStatus.Replaced: <span class="badge text-bg-light border">Replaced by a newer translation</span> break;
+              case TranslationStatus.Pending: <span class="badge text-bg-secondary">@T["Waiting for review"]</span> break;
+              case TranslationStatus.Approved: <span class="badge text-bg-success">@T["Published"]</span> break;
+              case TranslationStatus.Rejected: <span class="badge text-bg-danger">@T["Rejected"]</span> break;
+              case TranslationStatus.Replaced: <span class="badge text-bg-light border">@T["Replaced by a newer translation"]</span> break;
             }
             @if (t.Status == TranslationStatus.Rejected && !string.IsNullOrEmpty(t.RejectionReason))
             {
-              <div class="small mt-1" style="white-space:pre-wrap"><strong>Reason:</strong> @t.RejectionReason</div>
+              <div class="small mt-1" style="white-space:pre-wrap"><strong>@T["Reason:"]</strong> @t.RejectionReason</div>
             }
           </td>
           <td class="text-end">
             @if (t.Status == TranslationStatus.Rejected && !pendingBooks.Contains(t.BookId))
             {
-              <a class="btn btn-sm btn-outline-primary text-nowrap" asp-action="Submit" asp-route-id="@t.BookId">Send a new version</a>
+              <a class="btn btn-sm btn-outline-primary text-nowrap" asp-action="Submit" asp-route-id="@t.BookId">@T["Send a new version"]</a>
             }
           </td>
         </tr>

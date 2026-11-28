@@ -1,3 +1,4 @@
+using BookLibrary.Services;
 using BookLibrary.Data;
 using BookLibrary.Models;
 using DocumentFormat.OpenXml.Packaging;
@@ -73,7 +74,7 @@ public class BooksController : Controller
 
         if (file?.Length > MaxTranslationUploadBytes)
         {
-            ModelState.AddModelError("", "The file must be 11 MB or smaller. Please choose a smaller .docx or PDF file.");
+            ModelState.AddModelError("", Texts.T("The file must be 11 MB or smaller. Please choose a smaller .docx or PDF file."));
             return View(book);
         }
 
@@ -81,7 +82,7 @@ public class BooksController : Controller
         try { text = file == null ? "" : ExtractText(file); } catch { text = ""; }
         if (string.IsNullOrWhiteSpace(text))
         {
-            ModelState.AddModelError("", "Could not read text from that file. Use a .docx or a text-based .pdf (not a scan).");
+            ModelState.AddModelError("", Texts.T("Could not read text from that file. Use a .docx or a text-based .pdf (not a scan)."));
             return View(book);
         }
 
@@ -93,7 +94,7 @@ public class BooksController : Controller
             Text = text,
         });
         await _db.SaveChangesAsync();
-        TempData["Msg"] = "Submitted. An admin will review your translation.";
+        TempData["Msg"] = Texts.T("Submitted. An admin will review your translation.");
         return RedirectToAction(nameof(Details), new { id });
     }
 
@@ -118,7 +119,7 @@ public class BooksController : Controller
 
     IActionResult AlreadyPending(int bookId)
     {
-        TempData["Msg"] = "You already have a translation of this book waiting for review. You can send a new one after it is reviewed.";
+        TempData["Msg"] = Texts.T("You already have a translation of this book waiting for review. You can send a new one after it is reviewed.");
         return RedirectToAction(nameof(Details), new { id = bookId });
     }
 

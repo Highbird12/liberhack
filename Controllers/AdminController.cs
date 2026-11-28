@@ -1,3 +1,4 @@
+using BookLibrary.Services;
 using BookLibrary.Data;
 using BookLibrary.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -42,7 +43,7 @@ public class AdminController : Controller
         // from flipping an approved translation to rejected (or the reverse).
         if (tr.Status != TranslationStatus.Pending)
         {
-            TempData["Msg"] = $"This translation was already {tr.Status.ToString().ToLowerInvariant()}. Nothing was changed.";
+            TempData["Msg"] = Texts.T("This translation was already decided ({0}). Nothing was changed.", Texts.T(tr.Status.ToString()));
             return RedirectToAction(nameof(Index));
         }
 
@@ -56,7 +57,7 @@ public class AdminController : Controller
             foreach (var p in previous) p.Status = TranslationStatus.Replaced;
 
             tr.Status = TranslationStatus.Approved;
-            TempData["Msg"] = $"Approved. This is now the Bulgarian translation of \"{tr.Book?.Title}\".";
+            TempData["Msg"] = Texts.T("Approved. This is now the Bulgarian translation of \"{0}\".", tr.Book?.Title ?? "");
         }
         else
         {
@@ -64,7 +65,7 @@ public class AdminController : Controller
             if (reason?.Length > MaxReasonLength) reason = reason[..MaxReasonLength];
             tr.Status = TranslationStatus.Rejected;
             tr.RejectionReason = string.IsNullOrEmpty(reason) ? null : reason;
-            TempData["Msg"] = $"Rejected the translation of \"{tr.Book?.Title}\".";
+            TempData["Msg"] = Texts.T("Rejected the translation of \"{0}\".", tr.Book?.Title ?? "");
         }
         tr.DecidedAt = now;
 

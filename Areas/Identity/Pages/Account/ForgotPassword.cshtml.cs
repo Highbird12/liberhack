@@ -19,7 +19,7 @@ public class ForgotPasswordModel(UserManager<IdentityUser> users, IEmailSender e
 {
     public bool EmailEnabled => EmailSettings.IsConfigured(config);
 
-    [BindProperty, Required, EmailAddress, Display(Name = "Email")]
+    [BindProperty, Required(ErrorMessage = Validation.Required), EmailAddress(ErrorMessage = Validation.Email), Display(Name = "Email")]
     public string Email { get; set; } = "";
 
     public void OnGet() { }
@@ -36,10 +36,11 @@ public class ForgotPasswordModel(UserManager<IdentityUser> users, IEmailSender e
             var token = await users.GeneratePasswordResetTokenAsync(user);
             var code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
             var link = Url.Page("/Account/ResetPassword", pageHandler: null, values: new { area = "Identity", code }, protocol: Request.Scheme)!;
-            await email.SendEmailAsync(user.Email, "Reset your Book Library password",
-                $"<p>Someone asked to reset the password for your Book Library account.</p>" +
-                $"<p><a href=\"{HtmlEncoder.Default.Encode(link)}\">Choose a new password</a></p>" +
-                $"<p>The link works once and expires after a day. If you didn't ask for this, you can ignore this email.</p>");
+            // In the language the visitor was using when they asked.
+            await email.SendEmailAsync(user.Email, Texts.T("Reset your Book Library password"),
+                $"<p>{HtmlEncoder.Default.Encode(Texts.T("Someone asked to reset the password for your Book Library account."))}</p>" +
+                $"<p><a href=\"{HtmlEncoder.Default.Encode(link)}\">{HtmlEncoder.Default.Encode(Texts.T("Choose a new password"))}</a></p>" +
+                $"<p>{HtmlEncoder.Default.Encode(Texts.T("The link works once and expires after a day. If you didn't ask for this, you can ignore this email."))}</p>");
         }
         return RedirectToPage("./ForgotPasswordConfirmation");
     }

@@ -24,6 +24,9 @@
     <Compile Remove="tests/**" />
     <Content Remove="tests/**" />
     <EmbeddedResource Remove="tests/**" />
+    <!-- Bulgarian texts, built into the app (Services/Localization.cs) -->
+    <Content Remove="Resources/**" />
+    <EmbeddedResource Include="Resources/bg.json" LogicalName="BookLibrary.Resources.bg.json" />
     <None Remove="tests/**" />
   </ItemGroup>
 </Project>
