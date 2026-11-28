@@ -1,6 +1,7 @@
 @model BookLibrary.Models.Book
 @{
   ViewData["Title"] = Model.Title;
+  ViewData["BodyClass"] = "book-details-theme";
   // The controller loads approved translations newest first.
   var bg = Model.Translations.FirstOrDefault();
   bool read = ViewBag.Read == true;
@@ -18,7 +19,7 @@
     else
     {
       <p>Cover unavailable</p>
-    }
+    }yo
   </div>
 
   <div class="book-details-content">

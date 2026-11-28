@@ -8,7 +8,7 @@
   <link href="/css/site.css" rel="stylesheet" />
   <link href="/css/literary-map.css" rel="stylesheet" />
 </head>
-<body>
+<body class="@(ViewData["BodyClass"] as string)">
   <nav class="navbar navbar-expand-sm navbar-dark bg-dark mb-4">
     <div class="container">
       <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Book Library</a>
