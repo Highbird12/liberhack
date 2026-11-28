@@ -45,6 +45,21 @@ public class TranslationTests(AppFactory app) : IClassFixture<AppFactory>
     }
 
     [Fact]
+    public async Task File_over_11_mb_is_refused_with_a_size_message()
+    {
+        var book = await app.AddBookAsync("Large Upload Book");
+        var user = await app.NewUserAsync("large-upload@test.local");
+        var oversizedFile = new byte[11 * 1024 * 1024 + 1];
+
+        using var res = await user.PostFormAsync($"/Books/Submit/{book.Id}", $"/Books/Submit/{book.Id}", new(),
+            ("file", "large.docx", TestFiles.DocxType, oversizedFile));
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains("The file must be 11 MB or smaller", await res.Content.ReadAsStringAsync());
+        Assert.False(await app.DbAsync(db => db.Translations.AnyAsync(t => t.BookId == book.Id)));
+    }
+
+    [Fact]
     public async Task Full_review_flow_with_rejection_resubmission_and_replacement()
     {
         var book = await app.AddBookAsync("Flow Book");
