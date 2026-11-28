@@ -59,31 +59,25 @@ public class EmailAppFactory : AppFactory
 
 public class EmailTests(EmailAppFactory app) : IClassFixture<EmailAppFactory>
 {
-    async Task<Browser> RegisterAndConfirmAsync(string email, string password = "User123!x")
+    async Task RegisterUserAsync(string email, string password = "User123!x")
     {
         var b = app.NewBrowser();
-        (await b.RegisterAsync(email, password)).Dispose();
-        var confirm = app.Emails.LastTo(email);
-        Assert.NotNull(confirm);
-        await b.PageAsync(FakeEmailSender.LinkIn(confirm.Value.Html));
-        return b;
+        using var response = await b.RegisterAsync(email, password);
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
     }
 
     [Fact]
-    public async Task New_accounts_must_confirm_their_email_before_logging_in()
+    public async Task New_accounts_can_sign_in_without_email_confirmation()
     {
         var b = app.NewBrowser();
         using (var reg = await b.RegisterAsync("newbie@test.local", "User123!x"))
-            Assert.Contains("RegisterConfirmation", reg.Headers.Location?.ToString() ?? "");
+            Assert.Equal("/", reg.Headers.Location?.ToString());
 
-        var mail = app.Emails.LastTo("newbie@test.local");
-        Assert.NotNull(mail);
-        Assert.Contains("Confirm your email", mail.Value.Subject);
+        Assert.Null(app.Emails.LastTo("newbie@test.local"));
+        Assert.Contains("My translations", await b.PageAsync("/Books/Mine"));
 
-        using (var early = await app.NewBrowser().LoginAsync("newbie@test.local", "User123!x"))
-            Assert.Equal(HttpStatusCode.OK, early.StatusCode); // stays on the login page: not allowed yet
-
-        Assert.Contains("Thank you for confirming your email", await b.TextAsync(FakeEmailSender.LinkIn(mail.Value.Html)));
+        var user = await app.DbAsync(db => db.Users.SingleAsync(u => u.Email == "newbie@test.local"));
+        Assert.False(user.EmailConfirmed);
         using var ok = await app.NewBrowser().LoginAsync("newbie@test.local", "User123!x");
         Assert.Equal("/", ok.Headers.Location?.ToString());
     }
@@ -91,7 +85,7 @@ public class EmailTests(EmailAppFactory app) : IClassFixture<EmailAppFactory>
     [Fact]
     public async Task Forgot_password_emails_a_working_reset_link()
     {
-        await RegisterAndConfirmAsync("forgot@test.local");
+        await RegisterUserAsync("forgot@test.local");
         var b = app.NewBrowser();
         using (var res = await b.PostFormAsync("/Identity/Account/ForgotPassword", "/Identity/Account/ForgotPassword",
                    new() { ["Email"] = "forgot@test.local" }))
@@ -116,7 +110,7 @@ public class EmailTests(EmailAppFactory app) : IClassFixture<EmailAppFactory>
     [Fact]
     public async Task Unknown_and_blocked_addresses_get_the_same_answer_but_no_email()
     {
-        await RegisterAndConfirmAsync("blocked-reset@test.local");
+        await RegisterUserAsync("blocked-reset@test.local");
         var userId = await app.DbAsync(db => db.Users.Where(u => u.Email == "blocked-reset@test.local").Select(u => u.Id).SingleAsync());
         var admin = await app.AdminAsync();
         (await admin.PostFormAsync("/AdminUsers", $"/AdminUsers/Block/{userId}", new())).Dispose();

@@ -35,10 +35,6 @@ builder.Services.AddDefaultIdentity<IdentityUser>(o =>
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddSignInManager<LockoutSignInManager>();
 
-// Email (Services/Email.cs). Decided when the app starts serving, from the final settings:
-// with email configured, new accounts must confirm their email address before logging in.
-builder.Services.AddOptions<IdentityOptions>()
-    .Configure<IConfiguration>((o, config) => o.SignIn.RequireConfirmedAccount = EmailSettings.IsConfigured(config));
 builder.Services.AddHttpClient(ResendEmailSender.HttpClientName, c =>
 {
     c.BaseAddress = new Uri("https://api.resend.com/");
