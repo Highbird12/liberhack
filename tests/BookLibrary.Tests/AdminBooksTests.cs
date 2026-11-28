@@ -14,6 +14,25 @@ public class AdminBooksTests(AppFactory app) : IClassFixture<AppFactory>
     };
 
     [Fact]
+    public async Task Manage_books_pages_use_the_home_page_look()
+    {
+        var admin = await app.AdminAsync();
+        var id = await app.DbAsync(db => db.Books.Select(b => b.Id).FirstAsync());
+        foreach (var url in new[] { "/AdminBooks", "/AdminBooks/Create", $"/AdminBooks/Edit/{id}", $"/AdminBooks/Delete/{id}" })
+        {
+            var html = await admin.PageAsync(url);
+            Assert.Contains("<body class=\"vibe video\">", html);                                   // dark look with the video
+            Assert.Contains("hf_20260809_012548_ef22562c-c0ae-4816-ad9d-f8922af4e6a7.mp4", html);
+            Assert.Contains("class=\"glass", html);                                                  // content in a glass card
+            Assert.Contains("class=\"vh-nav\"", html);                                              // the shared header
+        }
+        // the list links to the other admin pages, since the dark header has no admin menu on desktop
+        var list = await admin.PageAsync("/AdminBooks");
+        Assert.Contains("href=\"/AdminUsers\"", list);
+        Assert.Contains("href=\"/Admin\"", list);
+    }
+
+    [Fact]
     public async Task Visitors_are_sent_to_log_in_and_normal_users_are_refused()
     {
         using var visitor = await app.NewBrowser().Client.GetAsync("/AdminBooks");

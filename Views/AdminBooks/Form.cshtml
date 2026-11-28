@@ -2,12 +2,15 @@
 @{
   var isEdit = Model.Id != 0;
   ViewData["Title"] = isEdit ? "Edit " + Model.Title : "Add book";
+  ViewData["Vibe"] = true;    // the landing page's dark look
+  ViewData["Video"] = true;   // and its video behind the page
   var nationalities = ViewBag.Nationalities as List<string> ?? new List<string>();
 }
-<a asp-action="Index">Back to books</a>
-<h1 class="mt-2">@(isEdit ? "Edit book" : "Add book")</h1>
+<a class="back-link" asp-action="Index">&larr; Back to books</a>
+<h1 class="mt-2 mb-4">@(isEdit ? "Edit book" : "Add book")</h1>
+<div class="glass admin-form">
 <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-<form method="post" enctype="multipart/form-data" asp-action="@(isEdit ? "Edit" : "Create")" style="max-width:40rem">
+<form method="post" enctype="multipart/form-data" asp-action="@(isEdit ? "Edit" : "Create")">
   <input type="hidden" asp-for="Id" />
 
   <div class="mb-3">
@@ -94,4 +97,5 @@
   <button class="btn btn-primary">@(isEdit ? "Save changes" : "Add book")</button>
   <a class="btn btn-link" asp-action="Index">Cancel</a>
 </form>
+</div>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

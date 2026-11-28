@@ -283,3 +283,68 @@ body.vibe .btn-outline-primary {
 }
 body.vibe .btn-outline-primary:hover { background: #323234; border-color: var(--pill-border); color: #fff; }
 body.vibe main > h1 + .glass { margin-top: clamp(18px, 3vh, 28px); }
+
+/* ---------- Manage books (list, add / edit form, delete) in the landing page's look ---------- */
+body.vibe .admin-head h1 { margin: 0; }
+body.vibe .back-link { color: var(--muted); text-decoration: none; font-size: 14px; }
+body.vibe .back-link:hover { color: #fff; }
+
+/* Book list */
+body.vibe .admin-cover {
+  display: block;
+  width: 40px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+body.vibe .glass .table td { color: #d0d0d0; padding-top: 12px; padding-bottom: 12px; }
+body.vibe .glass .table td a:not(.btn) { color: #fff; text-decoration: none; font-weight: 500; }
+body.vibe .glass .table td a:not(.btn):hover { text-decoration: underline; }
+body.vibe .glass .table tbody tr:hover > * { background: rgba(255, 255, 255, 0.03); }
+
+/* Small pill buttons: Edit like the dark header buttons, Delete the same with a red label */
+body.vibe .btn-sm { padding: 6px 14px; font-size: 13px; }
+body.vibe .btn-outline-danger {
+  background: var(--pill-dark);
+  border: 1px solid rgba(255, 107, 107, 0.35);
+  color: #ff8a8a;
+}
+body.vibe .btn-outline-danger:hover { background: #3a2526; border-color: #ff8a8a; color: #fff; }
+body.vibe .btn-danger {
+  background: #c0392b;
+  border-color: #c0392b;
+  color: #fff;
+  box-shadow: 0 0 22px rgba(192, 57, 43, 0.35);
+}
+body.vibe .btn-danger:hover { background: #d9473a; border-color: #d9473a; color: #fff; transform: translateY(-1px); }
+
+/* Form: labels, help text, and the controls the pill style does not suit */
+body.vibe .admin-form { max-width: 40rem; }
+body.vibe .admin-form .form-label { color: #d0d0d0; font-weight: 500; font-size: 14px; }
+body.vibe .admin-form .form-text { color: var(--muted); }
+body.vibe textarea.form-control {
+  height: auto;
+  min-height: 130px;
+  padding: 12px 18px;
+  border-radius: 18px;
+  line-height: 1.5;
+}
+body.vibe .form-control[type="file"] { height: auto; padding: 7px 8px; border-radius: 16px; color: #d0d0d0; }
+body.vibe .form-control[type="file"]::file-selector-button {
+  margin: 0 12px 0 0;
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #000;
+  font: 600 13px / 1.2 var(--font-sans);
+}
+body.vibe .form-control[type="file"]:hover:not(:disabled)::file-selector-button { background: #e6e6e6; }
+body.vibe .form-check-input { background-color: var(--surface-2); border-color: var(--line-strong); }
+body.vibe .form-check-input:checked { background-color: #fff; border-color: #fff;
+  --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e"); }
+body.vibe .form-check-label { color: #d0d0d0; }
+body.vibe .admin-form img { border-radius: 8px !important; border: 1px solid var(--line); }
+body.vibe .glass .alert { border-radius: 16px; }
