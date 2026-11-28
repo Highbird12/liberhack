@@ -154,6 +154,9 @@ body.landing {
   max-width: 100%;
 }
 
+/* Bulgarian lines are longer in the pixel font; main.js shrinks the headline further if it still does not fit. */
+html[lang="bg"] .headline { font-size: clamp(26px, 5.4vw, 72px); }
+
 .headline span {
   display: block;
   opacity: 0;
