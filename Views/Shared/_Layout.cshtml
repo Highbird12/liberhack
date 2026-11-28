@@ -17,7 +17,7 @@
 
   // The landing page's looping video behind the page: the log in pages, and any page that sets ViewData["Video"] = true.
   var video = isAuth || ViewData["Video"] as bool? == true;
-  var bodyClass = string.Join(" ", new[] { vibe ? "vibe" : null, isAuth ? "auth" : null, video ? "video" : null }.Where(c => c != null));
+  var bodyClass = string.Join(" ", new[] { vibe ? "vibe" : null, isAuth ? "auth" : null, video ? "video" : null, ViewData["BodyClass"] as string }.Where(c => c != null));
 }
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="@(vibe ? "dark" : "light")">

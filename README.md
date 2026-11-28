@@ -143,7 +143,7 @@ How it behaves (`Areas/Identity/Pages/Account/ExternalLogin.cshtml.cs`, which re
 - Accounts: after 5 wrong passwords in a row an account is locked for 10 minutes. With email set up (see Email), new accounts confirm their email address and "Forgot your password?" emails a reset link; without it, an admin creates reset links.
 
 **Logged-in users**
-- **Translate to Bulgarian**: upload a .docx or a text-based PDF.
+- **Translate to Bulgarian**: upload a .docx or a text-based PDF up to 11 MB.
 - One translation per book can wait for review at a time. While it waits, the book page shows its status instead of the Translate button.
 - **My translations** (top menu): every submission with its status: waiting for review, published, rejected (with the admin's reason) or replaced by a newer translation. After a rejection, **Send a new version**.
 
@@ -191,7 +191,7 @@ How it behaves (`Areas/Identity/Pages/Account/ExternalLogin.cshtml.cs`, which re
 
 ## Notes
 - English PDFs in `wwwroot/pdfs` are placeholders; replace each with the real file (same name).
-- Translation uploads must be .docx or a text-based PDF (scans cannot be read). A .docx with no readable body is treated as unreadable instead of crashing.
+- Translation uploads must be .docx or a text-based PDF (scans cannot be read) and no larger than 11 MB. Oversized files are rejected with a size reminder. A .docx with no readable body is treated as unreadable instead of crashing.
 - Without Supabase Storage settings, uploads go to `wwwroot/uploads/` on the machine that uploaded them; they are not in git and not in the database.
 - **Row-level security is turned on automatically.** Supabase exposes tables in the `public` schema through its Data API, which anyone holding the project's public key can call. On every start the app turns on row-level security (with no policies, which blocks that access) for any table that does not have it yet, including tables added by future migrations, and logs the table names. The app itself is not affected because it connects as the table owner (Supabase's `postgres` user). Do not connect with a different, non-owner database user: row-level security would hide the tables from it. If the connected user may not change the tables, the app logs a warning and starts anyway; then run `ALTER TABLE public."TableName" ENABLE ROW LEVEL SECURITY;` yourself in the SQL Editor.
 - The database is updated with EF Core migrations (in `Data/Migrations`). The app applies any new ones when it starts, so there is no need to reset the database after a model change.

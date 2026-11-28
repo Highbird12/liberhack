@@ -50,6 +50,7 @@ public class LibraryTests(AppFactory app) : IClassFixture<AppFactory>
     {
         var id = await app.DbAsync(db => Task.FromResult(db.Books.Single(x => x.Title == "Crime and Punishment").Id));
         var html = await app.NewBrowser().PageAsync($"/Books/Details/{id}");
+        Assert.Contains("<body class=\"book-details-theme\">", html);
         Assert.Contains("1866", html);
         Assert.Contains("Original language: Russian", html);
     }
