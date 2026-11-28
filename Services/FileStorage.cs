@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace BookLibrary.Services;
 
-// Where admin uploads (book covers and English PDFs) are kept.
+// Where admin uploads (book covers and English and Bulgarian PDFs) are kept.
 // Files get random names, so user file names never become paths and uploads can't overwrite each other.
 public interface IFileStorage
 {

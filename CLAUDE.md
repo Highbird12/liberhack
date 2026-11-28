@@ -11,7 +11,7 @@ Live at https://book-library-jsmg.onrender.com (Render service `book-library`, a
 - ASP.NET Core MVC on .NET 10 (`net10.0`), ASP.NET Identity, EF Core with PostgreSQL (Npgsql) on Supabase.
 - `Controllers/`: `HomeController` (landing page `Index` at `/`, library and search `Library` at `/Library`, the 3D bookshelf page `Shelf`, which shows every visible book with a cover; `wwwroot/js/shelf.js` builds their spines from the covers), `BooksController` (book page, submit, My translations),
   `AdminController` (translation review), `AdminBooksController` (book management), `AdminUsersController` (users, admin role, blocking, reset links).
-- `Models/`: `Book` (with `Year`, `Language`, `Hidden`: hidden books are admin-only everywhere), `Translation`, `TranslationStatus` (Pending, Approved, Rejected, Replaced: only add new values at the end), `BookForm`.
+- `Models/`: `Book` (with `Year`, `Language`, English and Bulgarian PDF paths, `Hidden`: hidden books are admin-only everywhere), `Translation`, `TranslationStatus` (Pending, Approved, Rejected, Replaced: only add new values at the end), `BookForm`.
 - `Data/`: `ApplicationDbContext`, `DatabaseConfig` (connection string parsing), `SeedData` (migrations, row-level security, admin, sample books), `Migrations/`.
 - `Services/FileStorage.cs`: admin uploads, Supabase Storage or the local `wwwroot/uploads/` folder.
 - `Services/LockoutSignInManager.cs`: makes the login count wrong passwords (lockout after 5). `Areas/Identity/Pages/Account/ForgotPassword.cshtml` replaces the built-in page.

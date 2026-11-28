@@ -44,7 +44,7 @@ public class AdminBooksController : Controller
             return View("Form", form);
         }
 
-        var (cover, pdf, error) = await UploadAsync(form);
+        var (cover, pdf, bulgarianPdf, error) = await UploadAsync(form);
         if (error != null)
         {
             ModelState.AddModelError("", error);
@@ -56,6 +56,7 @@ public class AdminBooksController : Controller
         Apply(form, book);
         book.CoverUrl = cover;
         book.EnglishPdf = pdf;
+        book.BulgarianPdf = bulgarianPdf;
 
         _db.Books.Add(book);
         await _db.SaveChangesAsync();
@@ -81,6 +82,7 @@ public class AdminBooksController : Controller
             Hidden = book.Hidden,
             CurrentCoverUrl = book.CoverUrl,
             CurrentPdf = book.EnglishPdf,
+            CurrentBulgarianPdf = book.BulgarianPdf,
         });
     }
 
@@ -96,17 +98,19 @@ public class AdminBooksController : Controller
         {
             form.CurrentCoverUrl = book.CoverUrl;
             form.CurrentPdf = book.EnglishPdf;
+            form.CurrentBulgarianPdf = book.BulgarianPdf;
             await LoadNationalitiesAsync();
             return View("Form", form);
         }
 
         // Upload new files first: if that fails, nothing about the book has changed yet.
-        var (cover, pdf, error) = await UploadAsync(form);
+        var (cover, pdf, bulgarianPdf, error) = await UploadAsync(form);
         if (error != null)
         {
             ModelState.AddModelError("", error);
             form.CurrentCoverUrl = book.CoverUrl;
             form.CurrentPdf = book.EnglishPdf;
+            form.CurrentBulgarianPdf = book.BulgarianPdf;
             await LoadNationalitiesAsync();
             return View("Form", form);
         }
@@ -122,6 +126,11 @@ public class AdminBooksController : Controller
         {
             oldFiles.Add(book.EnglishPdf);
             book.EnglishPdf = pdf;
+        }
+        if (form.BulgarianPdf != null || form.RemoveBulgarianPdf)
+        {
+            oldFiles.Add(book.BulgarianPdf);
+            book.BulgarianPdf = bulgarianPdf;
         }
 
         await _db.SaveChangesAsync();
@@ -151,6 +160,7 @@ public class AdminBooksController : Controller
         await _db.SaveChangesAsync();
         await _storage.DeleteAsync(book.CoverUrl);
         await _storage.DeleteAsync(book.EnglishPdf);
+        await _storage.DeleteAsync(book.BulgarianPdf);
 
         TempData["Msg"] = $"Deleted \"{book.Title}\".";
         return RedirectToAction(nameof(Index));
@@ -178,12 +188,14 @@ public class AdminBooksController : Controller
                 ModelState.AddModelError(nameof(form.Cover), "The cover file is empty.");
         }
 
-        if (form.Pdf != null)
-        {
-            var ext = Path.GetExtension(form.Pdf.FileName).ToLowerInvariant();
-            if (ext != ".pdf" || !StartsWithPdfHeader(form.Pdf))
-                ModelState.AddModelError(nameof(form.Pdf), "The English book must be a PDF file.");
-        }
+        ValidatePdf(form.Pdf, nameof(form.Pdf), "The English book must be a PDF file.");
+        ValidatePdf(form.BulgarianPdf, nameof(form.BulgarianPdf), "The Bulgarian translation must be a PDF file.");
+    }
+
+    void ValidatePdf(IFormFile? file, string field, string message)
+    {
+        if (file != null && (Path.GetExtension(file.FileName).ToLowerInvariant() != ".pdf" || !StartsWithPdfHeader(file)))
+            ModelState.AddModelError(field, message);
     }
 
     static bool StartsWithPdfHeader(IFormFile f)
@@ -193,21 +205,22 @@ public class AdminBooksController : Controller
         return s.Read(header, 0, 4) == 4 && header[0] == '%' && header[1] == 'P' && header[2] == 'D' && header[3] == 'F';
     }
 
-    // Uploads the form's new cover and PDF, if any. If the second upload fails, the first is
-    // removed again so no orphan files are left behind.
-    async Task<(string? Cover, string? Pdf, string? Error)> UploadAsync(BookForm form)
+    // Upload new files as a group; remove earlier uploads if a later one fails.
+    async Task<(string? Cover, string? Pdf, string? BulgarianPdf, string? Error)> UploadAsync(BookForm form)
     {
-        string? cover = null, pdf = null;
+        string? cover = null, pdf = null, bulgarianPdf = null;
         try
         {
             if (form.Cover != null) cover = await _storage.SaveAsync(form.Cover, "covers");
             if (form.Pdf != null) pdf = await _storage.SaveAsync(form.Pdf, "pdfs");
-            return (cover, pdf, null);
+            if (form.BulgarianPdf != null) bulgarianPdf = await _storage.SaveAsync(form.BulgarianPdf, "pdfs");
+            return (cover, pdf, bulgarianPdf, null);
         }
         catch (FileStorageException ex)
         {
             await _storage.DeleteAsync(cover);
-            return (null, null, ex.Message);
+            await _storage.DeleteAsync(pdf);
+            return (null, null, null, ex.Message);
         }
     }
 

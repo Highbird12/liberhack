@@ -40,6 +40,9 @@ namespace BookLibrary.Data.Migrations
                     b.Property<string>("EnglishPdf")
                         .HasColumnType("text");
 
+                    b.Property<string>("BulgarianPdf")
+                        .HasColumnType("text");
+
                     b.Property<bool>("Hidden")
                         .HasColumnType("boolean");
 

@@ -13,6 +13,7 @@ public class Book
     public string Summary { get; set; } = "";
     public string? CoverUrl { get; set; }
     public string? EnglishPdf { get; set; }
+    public string? BulgarianPdf { get; set; }
     // Year the book was first published (can be empty).
     public int? Year { get; set; }
     // Language the book was originally written in, e.g. "English" or "Russian".

@@ -53,24 +53,21 @@
       </div>
     }
     <div class="book-details-actions">
+      @if (!string.IsNullOrEmpty(Model.BulgarianPdf))
+      {
+        <a class="btn btn-success" href="@Model.BulgarianPdf" target="_blank">Read Bulgarian PDF</a>
+      }
       @if (bg != null)
       {
         <a class="btn btn-success" asp-action="Details" asp-route-id="@Model.Id" asp-route-read="true">Read in Bulgarian</a>
-        @if (!string.IsNullOrEmpty(Model.EnglishPdf))
-        {
-          <a class="btn btn-outline-primary" href="@Model.EnglishPdf" target="_blank">Read in English</a>
-        }
       }
-      else
+      else if (!minePending)
       {
-        @if (!string.IsNullOrEmpty(Model.EnglishPdf))
-        {
-          <a class="btn btn-primary" href="@Model.EnglishPdf" target="_blank">Read in English</a>
-        }
-        @if (!minePending)
-        {
-          <a class="btn btn-outline-primary" asp-action="Submit" asp-route-id="@Model.Id">@(mine?.Status == TranslationStatus.Rejected ? "Send a new version" : "Translate to Bulgarian")</a>
-        }
+        <a class="btn btn-outline-primary" asp-action="Submit" asp-route-id="@Model.Id">@(mine?.Status == TranslationStatus.Rejected ? "Send a new version" : "Translate to Bulgarian")</a>
+      }
+      @if (!string.IsNullOrEmpty(Model.EnglishPdf))
+      {
+        <a class="btn btn-outline-primary" href="@Model.EnglishPdf" target="_blank">Read in English</a>
       }
     </div>
   </div>
