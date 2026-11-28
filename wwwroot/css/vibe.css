@@ -321,8 +321,8 @@ body.vibe .btn-danger {
 body.vibe .btn-danger:hover { background: #d9473a; border-color: #d9473a; color: #fff; transform: translateY(-1px); }
 
 /* Form: labels, help text, and the controls the pill style does not suit */
-body.vibe .admin-form { max-width: 40rem; }
-body.vibe .admin-form .form-label { color: #d0d0d0; font-weight: 500; font-size: 14px; }
+body.vibe .admin-form, body.vibe .form-card { max-width: 40rem; }
+body.vibe .admin-form .form-label, body.vibe .form-card .form-label { color: #d0d0d0; font-weight: 500; font-size: 14px; }
 body.vibe .admin-form .form-text { color: var(--muted); }
 body.vibe textarea.form-control {
   height: auto;
@@ -361,4 +361,65 @@ body.video .bg::after {
   inset: 0;
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.38) 38%, rgba(0, 0, 0, 0.2) 70%, rgba(0, 0, 0, 0.35) 100%);
   pointer-events: none;
+}
+
+/* ---------- Book page (Views/Books/Details.cshtml) in the landing page's look ----------
+   The page keeps its own book-details-theme class (a teammate's dark grey theme in site.css); these rules win over
+   the parts of it that clash with this look. */
+body.vibe.book-details-theme main a:not(.btn) { color: #fff; }
+body.vibe.book-details-theme main a:not(.btn):hover { color: var(--accent-hover); }
+body.vibe.book-details-theme main a.back-link { color: #e6e6e6; }
+body.vibe.book-details-theme .book-details-grid { margin-top: clamp(14px, 2.4vh, 24px); align-items: start; }
+body.vibe.book-details-theme .book-details-cover {
+  background: transparent;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--line);
+}
+/* the box takes the cover's own shape (site.css fixes it at 2:3, which letterboxes wider covers) */
+body.vibe.book-details-theme .book-details-cover:has(img) { aspect-ratio: auto; display: block; }
+body.vibe.book-details-theme .book-details-cover img { position: static; display: block; width: 100%; height: auto; }
+body.vibe.book-details-theme .book-details-cover p { padding: 40px 16px; text-align: center; background: var(--surface); margin: 0; }
+/* The text column and the AI panel are glass cards over the video */
+body.vibe.book-details-theme .book-details-content,
+body.vibe.book-details-theme .book-ai-panel {
+  background: rgba(10, 10, 12, 0.74);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--line-strong);
+  border-radius: 24px;
+  padding: clamp(18px, 3vw, 28px);
+}
+body.vibe.book-details-theme .book-details-content h1 { font-size: clamp(34px, 4.6vw, 56px); margin-bottom: 12px; text-shadow: none; }
+body.vibe.book-details-theme .book-details-byline { color: var(--muted); }
+body.vibe.book-details-theme .book-details-description { color: #d0d0d0; line-height: 1.6; }
+body.vibe.book-details-theme .book-ai-panel h2 { font-family: var(--font-sans); font-size: 18px; font-weight: 600; letter-spacing: 0; color: #fff; }
+body.vibe.book-details-theme .book-ai-panel h2 span { color: #e2c47f; }
+body.vibe.book-details-theme .book-ai-panel h3 { font-family: var(--font-sans); font-size: 15px; font-weight: 600; letter-spacing: 0; color: #e6e6e6; }
+body.vibe.book-details-theme .book-ai-section { border-color: var(--line); }
+body.vibe.book-details-theme .book-ai-section p { color: var(--muted); }
+body.vibe.book-details-theme .alert { border-radius: 16px; }
+/* "Read in Bulgarian": the main action, a white glowing pill like Browse the library */
+body.vibe .btn-success {
+  background: #fff;
+  border-color: #fff;
+  color: #000;
+  font-weight: 600;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15), 0 0 22px rgba(255, 255, 255, 0.22), 0 0 44px rgba(255, 255, 255, 0.08);
+}
+body.vibe .btn-success:hover { background: #fff; border-color: #fff; color: #000; transform: translateY(-1px); }
+/* The translation itself, when reading in Bulgarian */
+body.vibe.book-details-theme hr { border-color: var(--line-strong); opacity: 1; margin: 32px 0; }
+body.vibe.book-details-theme .book-translation-text {
+  max-width: 72ch;
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 44px);
+  background: rgba(10, 10, 12, 0.8);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--line-strong);
+  border-radius: 24px;
+  color: #e6e6e6;
+  font-size: 17px;
+  line-height: 1.8;
 }

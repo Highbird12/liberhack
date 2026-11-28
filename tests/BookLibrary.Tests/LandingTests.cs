@@ -71,11 +71,17 @@ public class LandingTests(AppFactory app) : IClassFixture<AppFactory>
         Assert.Contains("/css/vibe.css", library);
         Assert.Contains("class=\"active\" aria-current=\"page\" href=\"/Library\"", library);
 
+        // the book page has the dark look too, with a link back to the library
         var id = await app.DbAsync(db => Task.FromResult(db.Books.First(x => !x.Hidden).Id));
         var book = await b.PageAsync($"/Books/Details/{id}");
-        Assert.DoesNotContain("/css/vibe.css", book);
-        Assert.Contains("navbar", book);
+        Assert.Contains("/css/vibe.css", book);
         Assert.Contains("href=\"/Library\"", book); // Back to library
+
+        // pages that have not been restyled keep the normal look (for example the admin Users page)
+        var admin = await app.AdminAsync();
+        var users = await admin.PageAsync("/AdminUsers");
+        Assert.DoesNotContain("/css/vibe.css", users);
+        Assert.Contains("navbar", users);
     }
 
     [Theory]
@@ -122,6 +128,18 @@ public class LandingTests(AppFactory app) : IClassFixture<AppFactory>
         Assert.Contains("hf_20260809_012548_ef22562c-c0ae-4816-ad9d-f8922af4e6a7.mp4", html);
         Assert.Contains("class=\"glass\"", html);
         Assert.Contains("class=\"active\" aria-current=\"page\" href=\"/Books/Mine\"", html);   // My translations is the active link
+    }
+
+    [Fact]
+    public async Task Translate_page_uses_the_home_page_look()
+    {
+        var user = await app.NewUserAsync("translate-look@test.local");
+        var id = await app.DbAsync(db => Task.FromResult(db.Books.First(b => !b.Hidden).Id));
+        var html = await user.PageAsync($"/Books/Submit/{id}");
+        Assert.Contains("<body class=\"vibe video\">", html);
+        Assert.Contains("class=\"glass form-card\"", html);
+        Assert.Contains("type=\"file\" name=\"file\"", html);       // the upload is still there
+        Assert.Contains($"href=\"/Books/Details/{id}\"", html);       // back to the book
     }
 
     [Fact]

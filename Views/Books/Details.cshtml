@@ -2,6 +2,8 @@
 @{
   ViewData["Title"] = Model.Title;
   ViewData["BodyClass"] = "book-details-theme";
+  ViewData["Vibe"] = true;    // the landing page's dark look (css/vibe.css), with its video behind the page
+  ViewData["Video"] = true;
   // The controller loads approved translations newest first.
   var bg = Model.Translations.FirstOrDefault();
   bool read = ViewBag.Read == true;
@@ -9,7 +11,7 @@
   var minePending = mine?.Status == TranslationStatus.Pending;
 }
 @if (TempData["Msg"] is string msg) { <div class="alert alert-success">@msg</div> }
-<a asp-controller="Home" asp-action="Library">Back to library</a>
+<a class="back-link" asp-controller="Home" asp-action="Library">&larr; Back to library</a>
 <div class="book-details-grid">
   <div class="book-details-cover">
     @if (!string.IsNullOrEmpty(Model.CoverUrl))
