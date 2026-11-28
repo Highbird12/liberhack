@@ -82,7 +82,7 @@
   width: 46%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #fff url("/landing/assets/logo.webp") center / 72% no-repeat;
+  background: var(--pill-dark, #28282a) url("/landing/assets/logo.webp") center / 72% no-repeat;   /* same dark circle as the header logo */
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 

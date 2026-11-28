@@ -348,3 +348,17 @@ body.vibe .form-check-input:checked { background-color: #fff; border-color: #fff
 body.vibe .form-check-label { color: #d0d0d0; }
 body.vibe .admin-form img { border-radius: 8px !important; border: 1px solid var(--line); }
 body.vibe .glass .alert { border-radius: 16px; }
+
+/* Over the video the background can be bright (light sky in places): a soft shadow keeps the page title and the
+   back link readable */
+body.video main h1 { text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55); }
+body.video .back-link { color: #e6e6e6; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.75); }
+/* ...and a dark fade over the top of the video on these inner pages (not the home page), so the title area always
+   has a dark backdrop however bright the video is there */
+body.video .bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.38) 38%, rgba(0, 0, 0, 0.2) 70%, rgba(0, 0, 0, 0.35) 100%);
+  pointer-events: none;
+}

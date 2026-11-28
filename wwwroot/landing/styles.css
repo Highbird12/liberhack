@@ -244,7 +244,7 @@ body.landing {
   width: clamp(40px, 4.4vw, 46px);
   height: clamp(40px, 4.4vw, 46px);
   border-radius: 50%;
-  background: #fff;
+  background: var(--pill-dark);   /* same as the nav and Sign in / Log out buttons; the logo image is transparent */
   box-shadow: var(--nav-shadow);
   transition: transform 0.3s var(--ease-out);
 }
