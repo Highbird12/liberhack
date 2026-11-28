@@ -82,30 +82,47 @@
     t.cv.style.backgroundImage = `url(${JSON.stringify(book.image)})`;
     t.cv.classList.add('photo');
     t.sp.classList.add('gen');
-    const title = document.createElement('span'), author = document.createElement('span'), mark = document.createElement('span');
+    const title = document.createElement('span'), author = document.createElement('span');
     title.className = 'sp-title'; title.textContent = book.title;
     author.className = 'sp-author'; author.textContent = book.author;
-    mark.className = 'sp-mark';
-    t.sp.append(title, author, mark);
+    t.sp.append(title, author);
   }
 
-  // Spine text: start at full size and shrink until the title (and author) fit the spine's length; only very long
-  // titles still end in "...". Sizes are relative to the spine width, so this runs again after a resize.
+  // Spine text: as large as possible while the title and author fit the spine's length. Each text's length is measured
+  // with a hidden ruler (exact to fractions of a pixel; the spines' own sizes are rounded, which let titles that
+  // overflowed by under a pixel slip through and show "..."). Sizes are relative to the spine width, so this runs again
+  // after a resize and whenever a font finishes loading. Only extremely long titles still end in "...".
   function fitSpines() {
+    const ruler = document.createElement('span');
+    ruler.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;writing-mode:vertical-rl;white-space:nowrap;font-size:100px';
+    ruler.style.fontFamily = getComputedStyle(document.body).getPropertyValue('--font-sans') || 'Inter, sans-serif';
+    document.body.append(ruler);
+    // length of a text per pixel of font size
+    const lengthPerPx = (text, weight, upper, spacing) => {
+      ruler.style.fontWeight = weight;
+      ruler.style.textTransform = upper ? 'uppercase' : 'none';
+      ruler.style.letterSpacing = spacing;
+      ruler.textContent = text;
+      return ruler.getBoundingClientRect().height / 100;
+    };
     for (const book of BOOKS) {
       if (book.kind !== 'cover') continue;
       const copies = tapes.filter(t => t.i === book.index);
-      for (const [cls, base] of [['.sp-title', 0.25], ['.sp-author', 0.17]]) {
-        const el = copies[0].sp.querySelector(cls);
-        let fit = base;
-        el.style.setProperty('--fit', fit);
-        while (el.scrollHeight > el.clientHeight && fit > base * 0.6) {   // even 1px over shows "..."
-          fit -= 0.01;
-          el.style.setProperty('--fit', fit.toFixed(3));
-        }
-        for (const t of copies) t.sp.querySelector(cls).style.setProperty('--fit', fit.toFixed(3));
+      const sp = copies[0].sp, cs = getComputedStyle(sp);
+      const room = sp.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);   // spine length for text
+      const gapPx = parseFloat(cs.rowGap) || ws * 0.22;
+      const perAuthor = book.author ? lengthPerPx(book.author, 500, false, 'normal') * ws : 0;
+      const perTitle = lengthPerPx(book.title, 600, true, '0.06em') * ws;
+      // author: up to a third of the spine; title: the rest, less a 3px margin
+      const fitAuthor = perAuthor ? clamp(room * 0.34 / perAuthor, 0.17 * 0.6, 0.17) : 0.17;
+      const authorLength = perAuthor * fitAuthor + (perAuthor ? gapPx : 0);
+      const fitTitle = perTitle ? clamp((room - authorLength - 3) / perTitle, 0.25 * 0.6, 0.25) : 0.25;
+      for (const t of copies) {
+        t.sp.querySelector('.sp-title').style.setProperty('--fit', fitTitle.toFixed(4));
+        t.sp.querySelector('.sp-author').style.setProperty('--fit', fitAuthor.toFixed(4));
       }
     }
+    ruler.remove();
   }
 
   // Width of a book's cover face (it is also the depth of the box), from the cover's proportions
@@ -375,7 +392,13 @@
   addEventListener('resize', () => { measure(); fitSpines(); });
   measure();
   fitSpines();
-  if (document.fonts) document.fonts.ready.then(fitSpines);   // again once Inter has loaded (different widths)
+  // Again whenever a font finishes loading (Inter is wider than the fallback font). fonts.ready alone can resolve
+  // before Inter has even started loading, so also listen for each load and for the whole page.
+  if (document.fonts) {
+    document.fonts.ready.then(fitSpines);
+    document.fonts.addEventListener('loadingdone', fitSpines);
+  }
+  addEventListener('load', fitSpines);
   BOOKS.forEach(study);
   setActive(mod(Math.round(s), N), 1, true);
   requestAnimationFrame(frame);
