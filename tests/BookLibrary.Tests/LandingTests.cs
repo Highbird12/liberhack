@@ -77,11 +77,11 @@ public class LandingTests(AppFactory app) : IClassFixture<AppFactory>
         Assert.Contains("/css/vibe.css", book);
         Assert.Contains("href=\"/Library\"", book); // Back to library
 
-        // pages that have not been restyled keep the normal look (for example the admin Users page)
+        // pages that have not been restyled keep the normal look (for example the account settings page)
         var admin = await app.AdminAsync();
-        var users = await admin.PageAsync("/AdminUsers");
-        Assert.DoesNotContain("/css/vibe.css", users);
-        Assert.Contains("navbar", users);
+        var settings = await admin.PageAsync("/Identity/Account/Manage");
+        Assert.DoesNotContain("/css/vibe.css", settings);
+        Assert.Contains("navbar", settings);
     }
 
     [Theory]

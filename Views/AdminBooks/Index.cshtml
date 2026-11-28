@@ -3,15 +3,13 @@
   ViewData["Title"] = "Manage books";
   ViewData["Vibe"] = true;    // the landing page's dark look
   ViewData["Video"] = true;   // and its video behind the page
+  ViewData["AdminTab"] = "books";
 }
 @if (TempData["Msg"] is string msg) { <div class="alert alert-success">@msg</div> }
+<partial name="_AdminTabs" />
 <div class="admin-head d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
   <h1>Manage books</h1>
-  <div class="d-flex flex-wrap gap-2">
-    <a class="btn btn-outline-secondary" asp-controller="AdminUsers" asp-action="Index">Users</a>
-    <a class="btn btn-outline-secondary" asp-controller="Admin" asp-action="Index">Translation requests</a>
-    <a class="btn btn-primary" asp-action="Create">Add book</a>
-  </div>
+  <a class="btn btn-primary" asp-action="Create">Add book</a>
 </div>
 @if (!Model.Any())
 {

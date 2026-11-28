@@ -1,0 +1,15 @@
+@*
+  Tabs between the admin pages, shown on each of them. The dark header (_VibeHeader) has no admin menu on desktop,
+  so this is how admins move between Manage books, Users and Translation requests.
+  ViewData["AdminTab"] names the current one: "books", "users" or "requests".
+*@
+@{
+  var tab = ViewData["AdminTab"] as string;
+  string Cls(string name) => name == tab ? "admin-tab active" : "admin-tab";
+  string? Current(string name) => name == tab ? "page" : null;
+}
+<nav class="admin-tabs" aria-label="Admin pages">
+  <a class="@Cls("books")" aria-current="@Current("books")" asp-controller="AdminBooks" asp-action="Index">Manage books</a>
+  <a class="@Cls("users")" aria-current="@Current("users")" asp-controller="AdminUsers" asp-action="Index">Users</a>
+  <a class="@Cls("requests")" aria-current="@Current("requests")" asp-controller="Admin" asp-action="Index">Translation requests</a>
+</nav>

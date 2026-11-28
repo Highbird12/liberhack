@@ -1,14 +1,21 @@
 @model List<BookLibrary.Models.Translation>
-@{ ViewData["Title"] = "Translation requests"; }
+@{
+  ViewData["Title"] = "Translation requests";
+  ViewData["Vibe"] = true;    // the landing page's dark look, with its video behind the page
+  ViewData["Video"] = true;
+  ViewData["AdminTab"] = "requests";
+}
+<partial name="_AdminTabs" />
 @if (TempData["Msg"] is string msg) { <div class="alert alert-info">@msg</div> }
-<h1>Translation requests</h1>
+<h1 class="mb-4">Translation requests</h1>
 @if (!Model.Any())
 {
-  <p class="text-muted">No pending requests.</p>
+  <div class="glass"><p>No pending requests. New translations people send in show up here.</p></div>
 }
 else
 {
-  <table class="table">
+  <div class="glass table-responsive">
+  <table class="table align-middle">
     <tr><th>Book</th><th>Submitted by</th><th>Date</th><th></th></tr>
     @foreach (var t in Model)
     {
@@ -20,4 +27,5 @@ else
       </tr>
     }
   </table>
+  </div>
 }

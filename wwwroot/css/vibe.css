@@ -423,3 +423,80 @@ body.vibe.book-details-theme .book-translation-text {
   font-size: 17px;
   line-height: 1.8;
 }
+
+/* ---------- Admin pages: tabs, Users, Translation requests, Review ---------- */
+/* Tabs between the admin pages (Views/Shared/_AdminTabs.cshtml): one dark pill like the header nav, current page white */
+body.vibe .admin-tabs {
+  display: flex;               /* on its own line, as wide as its tabs */
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: nowrap;
+  overflow-x: auto;            /* on narrow phones the row scrolls sideways instead of wrapping */
+  scrollbar-width: none;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: clamp(16px, 3vh, 26px);
+  border-radius: 999px;
+  background: var(--pill-dark);
+  box-shadow: var(--nav-shadow);
+}
+body.vibe main .admin-tab {
+  padding: 8px 16px;
+  border-radius: 999px;
+  color: var(--sign-in-text);
+  font: 500 14px / 1.2 var(--font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+body.vibe main .admin-tab:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+body.vibe main .admin-tab.active { background: #fff; color: #000; }
+
+/* More dark pill buttons used on the Users page */
+body.vibe .btn-outline-success { background: var(--pill-dark); border: 1px solid rgba(110, 231, 160, 0.35); color: #7ee2a8; }
+body.vibe .btn-outline-success:hover { background: #22332a; border-color: #7ee2a8; color: #fff; }
+body.vibe .btn-outline-dark { background: var(--pill-dark); border: 1px solid var(--line-strong); color: var(--sign-in-text); }
+body.vibe .btn-outline-dark:hover { background: #323234; border-color: var(--pill-border); color: #fff; }
+body.vibe .glass td form { margin: 0; }
+
+/* Badges as soft pills */
+body.vibe .badge { border-radius: 999px; padding: 6px 10px; font-weight: 500; }
+body.vibe .badge.text-bg-warning { background: rgba(226, 196, 127, 0.16) !important; color: #e2c47f !important; border: 1px solid rgba(226, 196, 127, 0.4); }
+body.vibe .badge.text-bg-danger { background: rgba(255, 107, 107, 0.14) !important; color: #ff8a8a !important; border: 1px solid rgba(255, 107, 107, 0.4); }
+body.vibe .badge.text-bg-secondary { background: rgba(255, 255, 255, 0.08) !important; color: #d0d0d0 !important; border: 1px solid var(--line-strong); }
+body.vibe .badge.text-bg-light { background: transparent !important; color: var(--muted) !important; border: 1px solid var(--line-strong); }
+body.vibe .badge.text-bg-success { background: rgba(110, 231, 160, 0.14) !important; color: #7ee2a8 !important; border: 1px solid rgba(110, 231, 160, 0.4); }
+
+/* Alerts over the video: dark glass with a coloured edge */
+body.vibe main > .alert {
+  border-radius: 16px;
+  background: rgba(10, 10, 12, 0.8);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: #e6e6e6;
+}
+/* The password reset link and its Copy button sit together as one pill */
+body.vibe .input-group > .form-control { border-radius: 999px 0 0 999px; }
+body.vibe .input-group > .btn { border-radius: 0 999px 999px 0; height: 46px; }
+
+/* Review: the submitted translation, readable and scrollable */
+body.vibe .review-meta { color: var(--muted); margin-bottom: 18px; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6); }
+body.vibe .review-text {
+  white-space: pre-wrap;
+  max-height: 60vh;
+  overflow: auto;
+  margin-bottom: 20px;
+  padding: clamp(18px, 3vw, 30px);
+  background: rgba(10, 10, 12, 0.8);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--line-strong);
+  border-radius: 24px;
+  color: #e6e6e6;
+  font-size: 16px;
+  line-height: 1.75;
+}
+body.vibe .admin-tabs::-webkit-scrollbar { display: none; }
+@media (max-width: 575px) {
+  body.vibe main .admin-tab { padding: 8px 12px; font-size: 13px; }
+}

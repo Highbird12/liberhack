@@ -1,13 +1,17 @@
 @model BookLibrary.Models.Translation
 @{
   ViewData["Title"] = "Review";
+  ViewData["Vibe"] = true;    // the landing page's dark look, with its video behind the page
+  ViewData["Video"] = true;
+  ViewData["AdminTab"] = "requests";
   var currentApproved = ViewBag.CurrentApproved as string;
   var pending = Model.Status == TranslationStatus.Pending;
 }
-<a asp-action="Index">Back to translation requests</a>
-<h1 class="mt-2">@Model.Book?.Title</h1>
-<p class="text-muted">Submitted by @Model.TranslatorName on @Model.SubmittedAt.ToString("yyyy-MM-dd HH:mm"). Status: @Model.Status</p>
-<div class="border p-3 mb-3" style="white-space:pre-wrap;max-height:60vh;overflow:auto">@Model.Text</div>
+<partial name="_AdminTabs" />
+<a class="back-link" asp-action="Index">&larr; Back to translation requests</a>
+<h1 class="mt-2 mb-2">@Model.Book?.Title</h1>
+<p class="review-meta">Submitted by @Model.TranslatorName on @Model.SubmittedAt.ToString("yyyy-MM-dd HH:mm"). Status: @Model.Status</p>
+<div class="review-text">@Model.Text</div>
 @if (!pending)
 {
   <div class="alert alert-secondary">
@@ -24,13 +28,13 @@ else
       Approving this one will replace it.
     </div>
   }
-  <form method="post" asp-action="Decide" asp-route-id="@Model.Id" style="max-width:40rem">
+  <form class="glass form-card" method="post" asp-action="Decide" asp-route-id="@Model.Id">
     <div class="mb-3">
       <label for="reason" class="form-label">Reason for rejecting (optional, shown to the translator)</label>
       <textarea id="reason" name="reason" class="form-control" rows="3" maxlength="1000"></textarea>
     </div>
     <button name="approve" value="true" class="btn btn-success">Approve and publish</button>
     <button name="approve" value="false" class="btn btn-danger">Reject</button>
-    <a class="btn btn-link" asp-action="Index">Back</a>
+    <a class="btn btn-outline-secondary" asp-action="Index">Back</a>
   </form>
 }
