@@ -140,14 +140,14 @@ public class SupabaseFileStorage : IFileStorage
                 var body = await response.Content.ReadAsStringAsync(ct);
                 _log.LogWarning("Upload to storage bucket {Bucket} failed: {Status} {Body}", _bucket, (int)response.StatusCode, Short(body));
                 throw new FileStorageException(response.StatusCode == HttpStatusCode.RequestEntityTooLarge || body.Contains("size", StringComparison.OrdinalIgnoreCase)
-                    ? "The file is larger than the storage allows. Try a smaller file."
-                    : $"The file could not be stored (storage answered {(int)response.StatusCode}). Please try again.");
+                    ? Texts.T("The file is larger than the storage allows. Try a smaller file.")
+                    : Texts.T("The file could not be stored (storage answered {0}). Please try again.", (int)response.StatusCode));
             }
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
         {
             _log.LogWarning(ex, "Could not reach storage to upload a file.");
-            throw new FileStorageException("The file storage could not be reached. Please try again.");
+            throw new FileStorageException(Texts.T("The file storage could not be reached. Please try again."));
         }
         return PublicPrefix + path;
     }

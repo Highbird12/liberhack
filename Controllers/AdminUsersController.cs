@@ -1,3 +1,4 @@
+using BookLibrary.Services;
 using System.Security.Claims;
 using System.Text;
 using BookLibrary.Data;
@@ -66,7 +67,7 @@ public class AdminUsersController : Controller
         if (user == null) return NotFound();
         if (!await _users.IsInRoleAsync(user, AdminRole)) await _users.AddToRoleAsync(user, AdminRole);
         await _users.UpdateSecurityStampAsync(user); // their new rights apply within a minute
-        return Done($"{user.Email} is now an admin.");
+        return Done(Texts.T("{0} is now an admin.", user.Email!));
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -74,15 +75,15 @@ public class AdminUsersController : Controller
     {
         var user = await _users.FindByIdAsync(id);
         if (user == null) return NotFound();
-        if (IsSelf(user)) return Done("You can't remove your own admin role. Ask another admin.", error: true);
+        if (IsSelf(user)) return Done(Texts.T("You can't remove your own admin role. Ask another admin."), error: true);
         if (IsConfiguredAdmin(user))
-            return Done($"{user.Email} is the admin set in the server settings (Admin:Email) and gets the role back on every restart. Change that setting first.", error: true);
+            return Done(Texts.T("{0} is the admin set in the server settings (Admin:Email) and gets the role back on every restart. Change that setting first.", user.Email!), error: true);
         if ((await _users.GetUsersInRoleAsync(AdminRole)).Count <= 1)
-            return Done("There must always be at least one admin.", error: true);
+            return Done(Texts.T("There must always be at least one admin."), error: true);
 
         await _users.RemoveFromRoleAsync(user, AdminRole);
         await _users.UpdateSecurityStampAsync(user);
-        return Done($"{user.Email} is no longer an admin.");
+        return Done(Texts.T("{0} is no longer an admin.", user.Email!));
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -90,14 +91,14 @@ public class AdminUsersController : Controller
     {
         var user = await _users.FindByIdAsync(id);
         if (user == null) return NotFound();
-        if (IsSelf(user)) return Done("You can't block yourself.", error: true);
+        if (IsSelf(user)) return Done(Texts.T("You can't block yourself."), error: true);
         if (await _users.IsInRoleAsync(user, AdminRole))
-            return Done($"{user.Email} is an admin. Remove the admin role before blocking the account.", error: true);
+            return Done(Texts.T("{0} is an admin. Remove the admin role before blocking the account.", user.Email!), error: true);
 
         await _users.SetLockoutEnabledAsync(user, true);
         await _users.SetLockoutEndDateAsync(user, BlockedUntil);
         await _users.UpdateSecurityStampAsync(user); // signs them out within a minute
-        return Done($"{user.Email} is blocked and can no longer log in.");
+        return Done(Texts.T("{0} is blocked and can no longer log in.", user.Email!));
     }
 
     [HttpPost, ValidateAntiForgeryToken]
@@ -107,7 +108,7 @@ public class AdminUsersController : Controller
         if (user == null) return NotFound();
         await _users.SetLockoutEndDateAsync(user, null);
         await _users.ResetAccessFailedCountAsync(user);
-        return Done($"{user.Email} can log in again.");
+        return Done(Texts.T("{0} can log in again.", user.Email!));
     }
 
     // For someone whose confirmation email never arrived: lets them log in without it.
@@ -121,7 +122,7 @@ public class AdminUsersController : Controller
             user.EmailConfirmed = true;
             await _users.UpdateAsync(user);
         }
-        return Done($"{user.Email}'s email address is now confirmed; they can log in.");
+        return Done(Texts.T("The email address of {0} is now confirmed; they can log in.", user.Email!));
     }
 
     // Creates a one-time link for choosing a new password, for users who forgot theirs.

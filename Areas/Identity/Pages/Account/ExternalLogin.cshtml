@@ -2,7 +2,7 @@
 @model BookLibrary.Areas.Identity.Pages.Account.ExternalLoginModel
 @{
     // Never shown: GET redirects to the Log in page, POST goes to the provider, and the callback always redirects.
-    ViewData["Title"] = "Continue with Google";
+    ViewData["Title"] = T["Continue with {0}", "Google"].Value;
 }
-<h1>Continue with Google</h1>
-<p><a href="/Identity/Account/Login">Back to log in</a></p>
+<h1>@ViewData["Title"]</h1>
+<p><a href="/Identity/Account/Login">@T["Back to log in"]</a></p>

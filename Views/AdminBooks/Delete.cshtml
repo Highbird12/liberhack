@@ -1,18 +1,21 @@
 @model BookLibrary.Models.Book
 @{
-  ViewData["Title"] = "Delete " + Model.Title;
+  ViewData["Title"] = T["Delete {0}", Model.Title].Value;
   var translationCount = (int)(ViewBag.TranslationCount ?? 0);
+  ViewData["Vibe"] = true;    // the landing page's dark look
+  ViewData["Video"] = true;   // and its video behind the page
 }
-<h1>Delete book</h1>
-<p>Are you sure you want to delete <strong>@Model.Title</strong> by @Model.Author?</p>
+<h1 class="mb-4">@T["Delete book"]</h1>
+<div class="glass admin-form">
+<p class="mb-3">@T["Are you sure you want to delete"] <strong>@Model.Title</strong> (@Model.Author)?</p>
 @if (translationCount > 0)
 {
   <div class="alert alert-warning">
-    This book has @translationCount translation@(translationCount == 1 ? "" : "s") (counting every status).
-    They will be deleted too.
+    @(translationCount == 1 ? T["This book has 1 translation (counting every status). It will be deleted too."] : T["This book has {0} translations (counting every status). They will be deleted too.", translationCount])
   </div>
 }
 <form method="post" asp-action="Delete" asp-route-id="@Model.Id">
-  <button class="btn btn-danger">Delete</button>
-  <a class="btn btn-link" asp-action="Index">Cancel</a>
+  <button class="btn btn-danger">@T["Delete"]</button>
+  <a class="btn btn-outline-secondary" asp-action="Index">@T["Cancel"]</a>
 </form>
+</div>

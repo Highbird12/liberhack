@@ -1,0 +1,20 @@
+@page
+@model BookLibrary.Areas.Identity.Pages.Account.LogoutModel
+@{
+    ViewData["Title"] = T["Log out"].Value;
+}
+<h1>@ViewData["Title"]</h1>
+<div>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form method="post" asp-route-returnUrl="/">
+        <p>@T["Do you want to log out?"]</p>
+        <button type="submit" class="btn btn-primary">@T["Log out"]</button>
+    </form>
+}
+else
+{
+    <p>@T["You have successfully logged out of the application."]</p>
+    <a class="btn btn-primary" href="/">@T["Home"]</a>
+}
+</div>

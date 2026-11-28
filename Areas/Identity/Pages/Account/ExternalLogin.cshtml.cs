@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using BookLibrary.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -45,11 +46,11 @@ public class ExternalLoginModel(
         returnUrl = Url.IsLocalUrl(returnUrl) ? returnUrl : Url.Content("~/");
 
         if (remoteError != null)
-            return Fail("Signing in with Google did not work: " + remoteError, returnUrl);
+            return Fail(Texts.T("Signing in with Google did not work: {0}", remoteError), returnUrl);
 
         var info = await signInManager.GetExternalLoginInfoAsync();
         if (info == null)
-            return Fail("Could not read the sign-in details from Google. Please try again.", returnUrl);
+            return Fail(Texts.T("Could not read the sign-in details from Google. Please try again."), returnUrl);
 
         // Signed in with this Google account before?
         var result = await signInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, isPersistent: false, bypassTwoFactor: true);
@@ -63,26 +64,25 @@ public class ExternalLoginModel(
         // First time with this Google account.
         var email = info.Principal.FindFirstValue(ClaimTypes.Email);
         if (string.IsNullOrWhiteSpace(email))
-            return Fail("Google did not share an email address, so an account cannot be created.", returnUrl);
+            return Fail(Texts.T("Google did not share an email address, so an account cannot be created."), returnUrl);
 
         var verified = string.Equals(info.Principal.FindFirstValue("email_verified"), "true", StringComparison.OrdinalIgnoreCase);
         if (!verified)
-            return Fail("Google has not verified this email address, so an account cannot be created with it.", returnUrl);
+            return Fail(Texts.T("Google has not verified this email address, so an account cannot be created with it."), returnUrl);
 
         if (await userManager.FindByEmailAsync(email) != null)
-            return Fail($"An account with the email {email} already exists. Log in with its password instead. " +
-                        "Once you are logged in you can connect Google under Manage your account > External logins.", returnUrl);
+            return Fail(Texts.T("An account with the email {0} already exists. Log in with its password instead. Once you are logged in you can connect Google under Manage your account > External logins.", email), returnUrl);
 
         var user = new IdentityUser { UserName = email, Email = email, EmailConfirmed = true };
         var created = await userManager.CreateAsync(user);
         if (!created.Succeeded)
-            return Fail("The account could not be created: " + string.Join(" ", created.Errors.Select(e => e.Description)), returnUrl);
+            return Fail(Texts.T("The account could not be created: {0}", string.Join(" ", created.Errors.Select(e => e.Description))), returnUrl);
 
         var linked = await userManager.AddLoginAsync(user, info);
         if (!linked.Succeeded)
         {
             await userManager.DeleteAsync(user); // do not leave an account behind that Google cannot sign in to
-            return Fail("The account could not be linked to Google: " + string.Join(" ", linked.Errors.Select(e => e.Description)), returnUrl);
+            return Fail(Texts.T("The account could not be linked to Google: {0}", string.Join(" ", linked.Errors.Select(e => e.Description))), returnUrl);
         }
 
         logger.LogInformation("Created an account from {Provider}.", info.LoginProvider);

@@ -1,0 +1,13 @@
+@*
+  The EN / БГ switch. Each link stores the choice (/language/bg or /language/en, see Services/Localization.cs) and comes
+  back to this page. Shown in the dark header (_VibeHeader) and in the normal navigation bar.
+*@
+@{
+  var here = Context.Request.Path + Context.Request.QueryString;
+  var back = Uri.EscapeDataString(here.ToString());
+  var bg = BookLibrary.Services.Languages.IsBulgarian;
+}
+<div class="vh-lang" role="group" aria-label="@T["Language"]">
+  <a class="@(bg ? "active" : "")" aria-current="@(bg ? "true" : null)" href="/language/bg?returnUrl=@back" lang="bg" hreflang="bg" title="Български">БГ</a>
+  <a class="@(bg ? "" : "active")" aria-current="@(bg ? null : "true")" href="/language/en?returnUrl=@back" lang="en" hreflang="en" title="English">EN</a>
+</div>

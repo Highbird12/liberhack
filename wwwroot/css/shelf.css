@@ -42,7 +42,7 @@
 /* Library books: the cover is their uploaded image, filling the face (the face takes the cover's proportions) */
 .cv.photo { background-color: #1a1a1c; background-size: cover; background-position: center; }
 
-/* Library books: a spine made from the cover. --spine (colour of the cover's left edge) and --spine-ink are set per book
+/* Library books: a spine made from the cover (title and author). --spine (colour of the cover's left edge) and --spine-ink are set per book
    by shelf.js. The gradient gives the spine a rounded, lit-from-the-front look. */
 .sp.gen {
   display: flex;
@@ -76,14 +76,6 @@
   max-height: 34%;
   font: 500 calc(var(--ws) * var(--fit, 0.17)) / 1 var(--font-sans);
   opacity: 0.75;
-}
-.sp.gen .sp-mark {
-  flex: none;
-  width: 46%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #fff url("/landing/assets/logo.webp") center / 72% no-repeat;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
 /* Play ring */

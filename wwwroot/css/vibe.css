@@ -283,3 +283,220 @@ body.vibe .btn-outline-primary {
 }
 body.vibe .btn-outline-primary:hover { background: #323234; border-color: var(--pill-border); color: #fff; }
 body.vibe main > h1 + .glass { margin-top: clamp(18px, 3vh, 28px); }
+
+/* ---------- Manage books (list, add / edit form, delete) in the landing page's look ---------- */
+body.vibe .admin-head h1 { margin: 0; }
+body.vibe .back-link { color: var(--muted); text-decoration: none; font-size: 14px; }
+body.vibe .back-link:hover { color: #fff; }
+
+/* Book list */
+body.vibe .admin-cover {
+  display: block;
+  width: 40px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+body.vibe .glass .table td { color: #d0d0d0; padding-top: 12px; padding-bottom: 12px; }
+body.vibe .glass .table td a:not(.btn) { color: #fff; text-decoration: none; font-weight: 500; }
+body.vibe .glass .table td a:not(.btn):hover { text-decoration: underline; }
+body.vibe .glass .table tbody tr:hover > * { background: rgba(255, 255, 255, 0.03); }
+
+/* Small pill buttons: Edit like the dark header buttons, Delete the same with a red label */
+body.vibe .btn-sm { padding: 6px 14px; font-size: 13px; }
+body.vibe .btn-outline-danger {
+  background: var(--pill-dark);
+  border: 1px solid rgba(255, 107, 107, 0.35);
+  color: #ff8a8a;
+}
+body.vibe .btn-outline-danger:hover { background: #3a2526; border-color: #ff8a8a; color: #fff; }
+body.vibe .btn-danger {
+  background: #c0392b;
+  border-color: #c0392b;
+  color: #fff;
+  box-shadow: 0 0 22px rgba(192, 57, 43, 0.35);
+}
+body.vibe .btn-danger:hover { background: #d9473a; border-color: #d9473a; color: #fff; transform: translateY(-1px); }
+
+/* Form: labels, help text, and the controls the pill style does not suit */
+body.vibe .admin-form, body.vibe .form-card { max-width: 40rem; }
+body.vibe .admin-form .form-label, body.vibe .form-card .form-label { color: #d0d0d0; font-weight: 500; font-size: 14px; }
+body.vibe .admin-form .form-text { color: var(--muted); }
+body.vibe textarea.form-control {
+  height: auto;
+  min-height: 130px;
+  padding: 12px 18px;
+  border-radius: 18px;
+  line-height: 1.5;
+}
+body.vibe .form-control[type="file"] { height: auto; padding: 7px 8px; border-radius: 16px; color: #d0d0d0; }
+body.vibe .form-control[type="file"]::file-selector-button {
+  margin: 0 12px 0 0;
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #000;
+  font: 600 13px / 1.2 var(--font-sans);
+}
+body.vibe .form-control[type="file"]:hover:not(:disabled)::file-selector-button { background: #e6e6e6; }
+body.vibe .form-check-input { background-color: var(--surface-2); border-color: var(--line-strong); }
+body.vibe .form-check-input:checked { background-color: #fff; border-color: #fff;
+  --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e"); }
+body.vibe .form-check-label { color: #d0d0d0; }
+body.vibe .admin-form img { border-radius: 8px !important; border: 1px solid var(--line); }
+body.vibe .glass .alert { border-radius: 16px; }
+
+/* Over the video the background can be bright (light sky in places): a soft shadow keeps the page title and the
+   back link readable */
+body.video main h1 { text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55); }
+body.video .back-link { color: #e6e6e6; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.75); }
+/* ...and a dark fade over the top of the video on these inner pages (not the home page), so the title area always
+   has a dark backdrop however bright the video is there */
+body.video .bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.38) 38%, rgba(0, 0, 0, 0.2) 70%, rgba(0, 0, 0, 0.35) 100%);
+  pointer-events: none;
+}
+
+/* ---------- Book page (Views/Books/Details.cshtml) in the landing page's look ----------
+   The page keeps its own book-details-theme class (a teammate's dark grey theme in site.css); these rules win over
+   the parts of it that clash with this look. */
+body.vibe.book-details-theme main a:not(.btn) { color: #fff; }
+body.vibe.book-details-theme main a:not(.btn):hover { color: var(--accent-hover); }
+body.vibe.book-details-theme main a.back-link { color: #e6e6e6; }
+body.vibe.book-details-theme .book-details-grid { margin-top: clamp(14px, 2.4vh, 24px); align-items: start; }
+body.vibe.book-details-theme .book-details-cover {
+  background: transparent;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--line);
+}
+/* the box takes the cover's own shape (site.css fixes it at 2:3, which letterboxes wider covers) */
+body.vibe.book-details-theme .book-details-cover:has(img) { aspect-ratio: auto; display: block; }
+body.vibe.book-details-theme .book-details-cover img { position: static; display: block; width: 100%; height: auto; }
+body.vibe.book-details-theme .book-details-cover p { padding: 40px 16px; text-align: center; background: var(--surface); margin: 0; }
+/* The text column and the AI panel are glass cards over the video */
+body.vibe.book-details-theme .book-details-content,
+body.vibe.book-details-theme .book-ai-panel {
+  background: rgba(10, 10, 12, 0.74);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--line-strong);
+  border-radius: 24px;
+  padding: clamp(18px, 3vw, 28px);
+}
+body.vibe.book-details-theme .book-details-content h1 { font-size: clamp(34px, 4.6vw, 56px); margin-bottom: 12px; text-shadow: none; }
+body.vibe.book-details-theme .book-details-byline { color: var(--muted); }
+body.vibe.book-details-theme .book-details-description { color: #d0d0d0; line-height: 1.6; }
+body.vibe.book-details-theme .book-ai-panel h2 { font-family: var(--font-sans); font-size: 18px; font-weight: 600; letter-spacing: 0; color: #fff; }
+body.vibe.book-details-theme .book-ai-panel h2 span { color: #e2c47f; }
+body.vibe.book-details-theme .book-ai-panel h3 { font-family: var(--font-sans); font-size: 15px; font-weight: 600; letter-spacing: 0; color: #e6e6e6; }
+body.vibe.book-details-theme .book-ai-section { border-color: var(--line); }
+body.vibe.book-details-theme .book-ai-section p { color: var(--muted); }
+body.vibe.book-details-theme .alert { border-radius: 16px; }
+/* "Read in Bulgarian": the main action, a white glowing pill like Browse the library */
+body.vibe .btn-success {
+  background: #fff;
+  border-color: #fff;
+  color: #000;
+  font-weight: 600;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.15), 0 0 22px rgba(255, 255, 255, 0.22), 0 0 44px rgba(255, 255, 255, 0.08);
+}
+body.vibe .btn-success:hover { background: #fff; border-color: #fff; color: #000; transform: translateY(-1px); }
+/* The translation itself, when reading in Bulgarian */
+body.vibe.book-details-theme hr { border-color: var(--line-strong); opacity: 1; margin: 32px 0; }
+body.vibe.book-details-theme .book-translation-text {
+  max-width: 72ch;
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 44px);
+  background: rgba(10, 10, 12, 0.8);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--line-strong);
+  border-radius: 24px;
+  color: #e6e6e6;
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+/* ---------- Admin pages: tabs, Users, Translation requests, Review ---------- */
+/* Tabs between the admin pages (Views/Shared/_AdminTabs.cshtml): one dark pill like the header nav, current page white */
+body.vibe .admin-tabs {
+  display: flex;               /* on its own line, as wide as its tabs */
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: nowrap;
+  overflow-x: auto;            /* on narrow phones the row scrolls sideways instead of wrapping */
+  scrollbar-width: none;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: clamp(16px, 3vh, 26px);
+  border-radius: 999px;
+  background: var(--pill-dark);
+  box-shadow: var(--nav-shadow);
+}
+body.vibe main .admin-tab {
+  padding: 8px 16px;
+  border-radius: 999px;
+  color: var(--sign-in-text);
+  font: 500 14px / 1.2 var(--font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+body.vibe main .admin-tab:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+body.vibe main .admin-tab.active { background: #fff; color: #000; }
+
+/* More dark pill buttons used on the Users page */
+body.vibe .btn-outline-success { background: var(--pill-dark); border: 1px solid rgba(110, 231, 160, 0.35); color: #7ee2a8; }
+body.vibe .btn-outline-success:hover { background: #22332a; border-color: #7ee2a8; color: #fff; }
+body.vibe .btn-outline-dark { background: var(--pill-dark); border: 1px solid var(--line-strong); color: var(--sign-in-text); }
+body.vibe .btn-outline-dark:hover { background: #323234; border-color: var(--pill-border); color: #fff; }
+body.vibe .glass td form { margin: 0; }
+
+/* Badges as soft pills */
+body.vibe .badge { border-radius: 999px; padding: 6px 10px; font-weight: 500; }
+body.vibe .badge.text-bg-warning { background: rgba(226, 196, 127, 0.16) !important; color: #e2c47f !important; border: 1px solid rgba(226, 196, 127, 0.4); }
+body.vibe .badge.text-bg-danger { background: rgba(255, 107, 107, 0.14) !important; color: #ff8a8a !important; border: 1px solid rgba(255, 107, 107, 0.4); }
+body.vibe .badge.text-bg-secondary { background: rgba(255, 255, 255, 0.08) !important; color: #d0d0d0 !important; border: 1px solid var(--line-strong); }
+body.vibe .badge.text-bg-light { background: transparent !important; color: var(--muted) !important; border: 1px solid var(--line-strong); }
+body.vibe .badge.text-bg-success { background: rgba(110, 231, 160, 0.14) !important; color: #7ee2a8 !important; border: 1px solid rgba(110, 231, 160, 0.4); }
+
+/* Alerts over the video: dark glass with a coloured edge */
+body.vibe main > .alert {
+  border-radius: 16px;
+  background: rgba(10, 10, 12, 0.8);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: #e6e6e6;
+}
+/* The password reset link and its Copy button sit together as one pill */
+body.vibe .input-group > .form-control { border-radius: 999px 0 0 999px; }
+body.vibe .input-group > .btn { border-radius: 0 999px 999px 0; height: 46px; }
+
+/* Review: the submitted translation, readable and scrollable */
+body.vibe .review-meta { color: var(--muted); margin-bottom: 18px; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6); }
+body.vibe .review-text {
+  white-space: pre-wrap;
+  max-height: 60vh;
+  overflow: auto;
+  margin-bottom: 20px;
+  padding: clamp(18px, 3vw, 30px);
+  background: rgba(10, 10, 12, 0.8);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--line-strong);
+  border-radius: 24px;
+  color: #e6e6e6;
+  font-size: 16px;
+  line-height: 1.75;
+}
+body.vibe .admin-tabs::-webkit-scrollbar { display: none; }
+@media (max-width: 575px) {
+  body.vibe main .admin-tab { padding: 8px 12px; font-size: 13px; }
+}

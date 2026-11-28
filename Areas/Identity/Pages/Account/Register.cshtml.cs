@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using BookLibrary.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -49,15 +50,15 @@ public class RegisterModel(
 
     public class InputModel
     {
-        [Required, EmailAddress]
+        [Required(ErrorMessage = Validation.Required), EmailAddress(ErrorMessage = Validation.Email), Display(Name = "Email")]
         public string Email { get; set; } = "";
 
-        [Required, StringLength(100, MinimumLength = 6)]
-        [DataType(DataType.Password)]
+        [Required(ErrorMessage = Validation.Required), StringLength(100, MinimumLength = 6, ErrorMessage = Validation.Length)]
+        [DataType(DataType.Password), Display(Name = "Password")]
         public string Password { get; set; } = "";
 
-        [Required, DataType(DataType.Password)]
-        [Compare(nameof(Password))]
+        [Required(ErrorMessage = Validation.Required), DataType(DataType.Password), Display(Name = "Confirm password")]
+        [Compare(nameof(Password), ErrorMessage = Validation.PasswordsMatch)]
         public string ConfirmPassword { get; set; } = "";
     }
 }

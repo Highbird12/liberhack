@@ -1,23 +1,31 @@
 @model List<BookLibrary.Models.Translation>
-@{ ViewData["Title"] = "Translation requests"; }
+@{
+  ViewData["Title"] = T["Translation requests"].Value;
+  ViewData["Vibe"] = true;    // the landing page's dark look, with its video behind the page
+  ViewData["Video"] = true;
+  ViewData["AdminTab"] = "requests";
+}
+<partial name="_AdminTabs" />
 @if (TempData["Msg"] is string msg) { <div class="alert alert-info">@msg</div> }
-<h1>Translation requests</h1>
+<h1 class="mb-4">@T["Translation requests"]</h1>
 @if (!Model.Any())
 {
-  <p class="text-muted">No pending requests.</p>
+  <div class="glass"><p>@T["No pending requests. New translations people send in show up here."]</p></div>
 }
 else
 {
-  <table class="table">
-    <tr><th>Book</th><th>Submitted by</th><th>Date</th><th></th></tr>
+  <div class="glass table-responsive">
+  <table class="table align-middle">
+    <tr><th>@T["Book"]</th><th>@T["Submitted by"]</th><th>@T["Date"]</th><th></th></tr>
     @foreach (var t in Model)
     {
       <tr>
         <td>@t.Book?.Title</td>
         <td>@t.TranslatorName</td>
         <td>@t.SubmittedAt.ToString("yyyy-MM-dd")</td>
-        <td><a class="btn btn-sm btn-primary" asp-action="Review" asp-route-id="@t.Id">Review</a></td>
+        <td><a class="btn btn-sm btn-primary" asp-action="Review" asp-route-id="@t.Id">@T["Review"]</a></td>
       </tr>
     }
   </table>
+  </div>
 }

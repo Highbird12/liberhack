@@ -138,7 +138,7 @@ public class AdminUsersTests(AppFactory app) : IClassFixture<AppFactory>
     [Fact]
     public async Task Forgot_password_page_tells_the_truth()
     {
-        var html = await app.NewBrowser().PageAsync("/Identity/Account/ForgotPassword");
+        var html = await app.NewBrowser().TextAsync("/Identity/Account/ForgotPassword");
         Assert.Contains("can't send emails", html);
         Assert.Contains("Ask an admin", html);
     }

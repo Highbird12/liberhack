@@ -1,5 +1,5 @@
 @model ErrorViewModel
-@{ ViewData["Title"] = "Error"; }
-<h1 class="text-danger">Something went wrong.</h1>
-@if (Model.ShowRequestId) { <p><code>Request ID: @Model.RequestId</code></p> }
-<a asp-controller="Home" asp-action="Library">Back to library</a>
+@{ ViewData["Title"] = T["Error"].Value; }
+<h1 class="text-danger">@T["Something went wrong."]</h1>
+@if (Model.ShowRequestId) { <p><code>@T["Request ID: {0}", Model.RequestId ?? ""]</code></p> }
+<a asp-controller="Home" asp-action="Library">@T["Back to library"]</a>

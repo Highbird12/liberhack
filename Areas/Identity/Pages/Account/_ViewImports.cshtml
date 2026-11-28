@@ -1,0 +1,7 @@
+@* Our own Identity pages (Log in, Register, password pages). Identity's built-in pages are compiled in its package
+   and are not affected by this file. *@
+@using BookLibrary
+@using Microsoft.Extensions.Localization
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@* T[English text] shows the text in the visitor's language (Services/Localization.cs, Resources/bg.json) *@
+@inject IStringLocalizer<BookLibrary.Services.SiteText> T

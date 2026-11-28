@@ -1,0 +1,11 @@
+@page
+@model BookLibrary.Areas.Identity.Pages.Account.LockoutModel
+@{
+    ViewData["Title"] = T["Locked out"].Value;
+}
+<h1>@ViewData["Title"]</h1>
+<div>
+    <p class="text-danger">@T["This account has been locked out, please try again later."]</p>
+    <p>@T["After 5 wrong passwords in a row an account is locked for 10 minutes. If an admin blocked your account, ask them to unblock it."]</p>
+    <a class="btn btn-primary" href="/">@T["Home"]</a>
+</div>

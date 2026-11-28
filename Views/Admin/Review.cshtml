@@ -1,18 +1,22 @@
 @model BookLibrary.Models.Translation
 @{
-  ViewData["Title"] = "Review";
+  ViewData["Title"] = T["Review"].Value;
+  ViewData["Vibe"] = true;    // the landing page's dark look, with its video behind the page
+  ViewData["Video"] = true;
+  ViewData["AdminTab"] = "requests";
   var currentApproved = ViewBag.CurrentApproved as string;
   var pending = Model.Status == TranslationStatus.Pending;
 }
-<a asp-action="Index">Back to translation requests</a>
-<h1 class="mt-2">@Model.Book?.Title</h1>
-<p class="text-muted">Submitted by @Model.TranslatorName on @Model.SubmittedAt.ToString("yyyy-MM-dd HH:mm"). Status: @Model.Status</p>
-<div class="border p-3 mb-3" style="white-space:pre-wrap;max-height:60vh;overflow:auto">@Model.Text</div>
+<partial name="_AdminTabs" />
+<a class="back-link" asp-action="Index">&larr; @T["Back to translation requests"]</a>
+<h1 class="mt-2 mb-2">@Model.Book?.Title</h1>
+<p class="review-meta">@T["Submitted by {0} on {1}. Status: {2}", Model.TranslatorName, Model.SubmittedAt.ToString("yyyy-MM-dd HH:mm"), T[Model.Status.ToString()]]</p>
+<div class="review-text">@Model.Text</div>
 @if (!pending)
 {
   <div class="alert alert-secondary">
-    This translation was already @Model.Status.ToString().ToLowerInvariant()@(Model.DecidedAt is DateTime d ? " on " + d.ToString("yyyy-MM-dd HH:mm") : "").
-    @if (!string.IsNullOrEmpty(Model.RejectionReason)) { <br /><strong>Reason:</strong> @Model.RejectionReason }
+    @T["This translation was already decided: {0}", T[Model.Status.ToString()]]@(Model.DecidedAt is DateTime d ? " (" + d.ToString("yyyy-MM-dd HH:mm") + ")" : "").
+    @if (!string.IsNullOrEmpty(Model.RejectionReason)) { <br /><strong>@T["Reason:"]</strong> @Model.RejectionReason }
   </div>
 }
 else
@@ -20,17 +24,16 @@ else
   @if (currentApproved != null)
   {
     <div class="alert alert-warning">
-      This book already has a published Bulgarian translation by @currentApproved.
-      Approving this one will replace it.
+      @T["This book already has a published Bulgarian translation by {0}. Approving this one will replace it.", currentApproved]
     </div>
   }
-  <form method="post" asp-action="Decide" asp-route-id="@Model.Id" style="max-width:40rem">
+  <form class="glass form-card" method="post" asp-action="Decide" asp-route-id="@Model.Id">
     <div class="mb-3">
-      <label for="reason" class="form-label">Reason for rejecting (optional, shown to the translator)</label>
+      <label for="reason" class="form-label">@T["Reason for rejecting (optional, shown to the translator)"]</label>
       <textarea id="reason" name="reason" class="form-control" rows="3" maxlength="1000"></textarea>
     </div>
-    <button name="approve" value="true" class="btn btn-success">Approve and publish</button>
-    <button name="approve" value="false" class="btn btn-danger">Reject</button>
-    <a class="btn btn-link" asp-action="Index">Back</a>
+    <button name="approve" value="true" class="btn btn-success">@T["Approve and publish"]</button>
+    <button name="approve" value="false" class="btn btn-danger">@T["Reject"]</button>
+    <a class="btn btn-outline-secondary" asp-action="Index">@T["Back"]</a>
   </form>
 }

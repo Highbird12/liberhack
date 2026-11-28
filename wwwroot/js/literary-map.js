@@ -2,6 +2,16 @@
     const section = document.getElementById('around-the-world');
     if (!section) return;
 
+    // Texts in the page's language: window.L10N holds the Bulgarian ones (Views/Shared/_ScriptTexts.cshtml).
+    const t = text => (window.L10N || {})[text] ?? text;
+    // Country names in Bulgarian come from the browser (Intl.DisplayNames), by the country's two-letter code.
+    const regionNames = document.documentElement.lang === 'bg' && typeof Intl.DisplayNames === 'function'
+        ? new Intl.DisplayNames(['bg'], { type: 'region' }) : null;
+    function countryName(properties, fallback) {
+        const code = [properties.iso_a2, properties.iso_a2_eh].find(c => c && c !== '-99');
+        try { return (regionNames && code && regionNames.of(code)) || fallback; } catch { return fallback; }
+    }
+
     const canvas = section.querySelector('.literary-map-canvas');
     const picker = section.querySelector('select');
     const status = section.querySelector('[role="status"]');
@@ -79,14 +89,14 @@
     }
 
     function bookCount(count) {
-        return count === 1 ? '1 book' : `${count} books`;
+        return count === 1 ? t('1 book') : t('{0} books').replace('{0}', count);
     }
 
     function indexCountries(features) {
         const labels = new Map();
         for (const { properties } of features) {
             const { adm0_a3: code, name_en, name, admin } = properties;
-            const country = { name: name_en || name || admin, cards: [] };
+            const country = { name: countryName(properties, name_en || name || admin), cards: [] };
             options.set(code, country);
 
             const { iso_a2, iso_a2_eh, iso_a3, iso_a3_eh, name_long, formal_en } = properties;
@@ -130,7 +140,7 @@
         if (!entries.length) return;
         const group = document.createElement('optgroup');
         group.label = label;
-        entries.sort(([, a], [, b]) => a.name.localeCompare(b.name));
+        entries.sort(([, a], [, b]) => a.name.localeCompare(b.name, document.documentElement.lang));
         for (const [key, entry] of entries) {
             group.append(new Option(`${entry.name} (${bookCount(entry.cards.length)})`, key));
         }
@@ -139,11 +149,11 @@
 
     function populatePicker(unmapped, hasBoundaries) {
         const countries = [...options];
-        appendPickerGroup('Countries with books', countries.filter(([, entry]) => entry.cards.length));
-        appendPickerGroup('Other countries', countries.filter(([, entry]) => !entry.cards.length));
+        appendPickerGroup(t('Countries with books'), countries.filter(([, entry]) => entry.cards.length));
+        appendPickerGroup(t('Other countries'), countries.filter(([, entry]) => !entry.cards.length));
         const unmatchedEntries = [...unmapped.values()].map((entry, index) => [`unmapped-${index}`, entry]);
         for (const [key, entry] of unmatchedEntries) options.set(key, entry);
-        appendPickerGroup(hasBoundaries ? 'Unmapped nationalities' : 'Catalogue nationalities', unmatchedEntries);
+        appendPickerGroup(hasBoundaries ? t('Unmapped nationalities') : t('Catalogue nationalities'), unmatchedEntries);
         picker.disabled = options.size === 0;
     }
 
@@ -174,7 +184,7 @@
         resultTitle.textContent = `${entry.name} · ${bookCount(entry.cards.length)}`;
         if (!entry.cards.length) {
             const empty = document.createElement('p');
-            empty.textContent = 'No books are available for this country yet.';
+            empty.textContent = t('No books are available for this country yet.');
             resultGrid.append(empty);
             return;
         }
@@ -255,7 +265,7 @@
     }
 
     async function initialize() {
-        status.textContent = 'Loading the map…';
+        status.textContent = t('Loading the map…');
         const stylesheet = document.createElement('link');
         stylesheet.rel = 'stylesheet';
         const [boundaries, script, styles] = await Promise.allSettled([
@@ -277,8 +287,8 @@
     function showMapFallback() {
         canvas.hidden = true;
         status.textContent = picker.disabled
-            ? 'The map is unavailable and the catalogue has no books to display.'
-            : 'The map is unavailable. Use the list to browse the collection.';
+            ? t('The map is unavailable and the catalogue has no books to display.')
+            : t('The map is unavailable. Use the list to browse the collection.');
     }
 
     function refreshMap() {

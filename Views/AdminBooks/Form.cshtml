@@ -1,13 +1,16 @@
 @model BookLibrary.Models.BookForm
 @{
   var isEdit = Model.Id != 0;
-  ViewData["Title"] = isEdit ? "Edit " + Model.Title : "Add book";
+  ViewData["Title"] = isEdit ? T["Edit {0}", Model.Title].Value : T["Add book"].Value;
+  ViewData["Vibe"] = true;    // the landing page's dark look
+  ViewData["Video"] = true;   // and its video behind the page
   var nationalities = ViewBag.Nationalities as List<string> ?? new List<string>();
 }
-<a asp-action="Index">Back to books</a>
-<h1 class="mt-2">@(isEdit ? "Edit book" : "Add book")</h1>
+<a class="back-link" asp-action="Index">&larr; @T["Back to books"]</a>
+<h1 class="mt-2 mb-4">@(isEdit ? T["Edit book"] : T["Add book"])</h1>
+<div class="glass admin-form">
 <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-<form method="post" enctype="multipart/form-data" asp-action="@(isEdit ? "Edit" : "Create")" style="max-width:40rem">
+<form method="post" enctype="multipart/form-data" asp-action="@(isEdit ? "Edit" : "Create")">
   <input type="hidden" asp-for="Id" />
 
   <div class="mb-3">
@@ -28,7 +31,7 @@
     <datalist id="nationality-list">
       @foreach (var n in nationalities) { <option value="@n"></option> }
     </datalist>
-    <div class="form-text">Books are grouped by this on the home page. Pick an existing one or type a new one.</div>
+    <div class="form-text">@T["Books are grouped by this in the library. Pick an existing one or type a new one."]</div>
     <span asp-validation-for="Nationality" class="text-danger"></span>
   </div>
 
@@ -40,7 +43,7 @@
     </div>
     <div class="col-sm-8">
       <label asp-for="Language" class="form-label"></label>
-      <input asp-for="Language" class="form-control" placeholder="e.g. English, Russian, French" />
+      <input asp-for="Language" class="form-control" placeholder="@T["e.g. English, Russian, French"]" />
       <span asp-validation-for="Language" class="text-danger"></span>
     </div>
   </div>
@@ -56,7 +59,7 @@
     @if (!string.IsNullOrEmpty(Model.CurrentCoverUrl))
     {
       <div class="d-flex align-items-center gap-3 mb-2">
-        <img src="@Model.CurrentCoverUrl" alt="Current cover" style="width:60px;height:84px;object-fit:cover;border-radius:4px" />
+        <img src="@Model.CurrentCoverUrl" alt="@T["Current cover"]" style="width:60px;height:84px;object-fit:cover;border-radius:4px" />
         <div class="form-check">
           <input asp-for="RemoveCover" class="form-check-input" />
           <label asp-for="RemoveCover" class="form-check-label"></label>
@@ -64,7 +67,7 @@
       </div>
     }
     <input asp-for="Cover" type="file" accept=".png,.jpg,.jpeg,.webp" class="form-control" />
-    @if (isEdit) { <div class="form-text">Leave empty to keep the current cover.</div> }
+    @if (isEdit) { <div class="form-text">@T["Leave empty to keep the current cover."]</div> }
     <span asp-validation-for="Cover" class="text-danger"></span>
   </div>
 
@@ -73,7 +76,7 @@
     @if (!string.IsNullOrEmpty(Model.CurrentPdf))
     {
       <div class="d-flex align-items-center gap-3 mb-2">
-        <a href="@Model.CurrentPdf" target="_blank">Current PDF</a>
+        <a href="@Model.CurrentPdf" target="_blank">@T["Current PDF"]</a>
         <div class="form-check">
           <input asp-for="RemovePdf" class="form-check-input" />
           <label asp-for="RemovePdf" class="form-check-label"></label>
@@ -81,7 +84,7 @@
       </div>
     }
     <input asp-for="Pdf" type="file" accept=".pdf" class="form-control" />
-    @if (isEdit) { <div class="form-text">Leave empty to keep the current PDF.</div> }
+    @if (isEdit) { <div class="form-text">@T["Leave empty to keep the current PDF."]</div> }
     <span asp-validation-for="Pdf" class="text-danger"></span>
   </div>
 
@@ -90,7 +93,7 @@
     @if (!string.IsNullOrEmpty(Model.CurrentBulgarianPdf))
     {
       <div class="d-flex align-items-center gap-3 mb-2">
-        <a href="@Model.CurrentBulgarianPdf" target="_blank">Current Bulgarian PDF</a>
+        <a href="@Model.CurrentBulgarianPdf" target="_blank">@T["Current Bulgarian PDF"]</a>
         <div class="form-check">
           <input asp-for="RemoveBulgarianPdf" class="form-check-input" />
           <label asp-for="RemoveBulgarianPdf" class="form-check-label"></label>
@@ -98,17 +101,18 @@
       </div>
     }
     <input asp-for="BulgarianPdf" type="file" accept=".pdf" class="form-control" />
-    @if (isEdit) { <div class="form-text">Leave empty to keep the current Bulgarian PDF.</div> }
+    @if (isEdit) { <div class="form-text">@T["Leave empty to keep the current Bulgarian PDF."]</div> }
     <span asp-validation-for="BulgarianPdf" class="text-danger"></span>
   </div>
 
   <div class="form-check mb-3">
     <input asp-for="Hidden" class="form-check-input" />
     <label asp-for="Hidden" class="form-check-label"></label>
-    <div class="form-text">Use this to prepare a book before visitors can see it. Hidden books are not listed or searchable, and their page is only open to admins.</div>
+    <div class="form-text">@T["Use this to prepare a book before visitors can see it. Hidden books are not listed or searchable, and their page is only open to admins."]</div>
   </div>
 
-  <button class="btn btn-primary">@(isEdit ? "Save changes" : "Add book")</button>
-  <a class="btn btn-link" asp-action="Index">Cancel</a>
+  <button class="btn btn-primary">@(isEdit ? T["Save changes"] : T["Add book"])</button>
+  <a class="btn btn-link" asp-action="Index">@T["Cancel"]</a>
 </form>
+</div>
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

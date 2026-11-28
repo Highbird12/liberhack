@@ -1,3 +1,4 @@
+using BookLibrary.Models;
 using System.Net;
 using BookLibrary.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +13,40 @@ public class AdminBooksTests(AppFactory app) : IClassFixture<AppFactory>
         ["Title"] = title, ["Author"] = "Ann Author", ["Nationality"] = "Bulgarian", ["Summary"] = "A summary.",
         ["Year"] = year ?? "", ["Language"] = language ?? "", ["Hidden"] = hidden ? "true" : "false",
     };
+
+    [Fact]
+    public async Task Admin_pages_use_the_home_page_look_with_tabs_between_them()
+    {
+        var admin = await app.AdminAsync();
+        var bookId = await app.DbAsync(db => db.Books.Select(b => b.Id).FirstAsync());
+        var translationId = await app.DbAsync(async db =>
+        {
+            var t = new Translation { BookId = bookId, TranslatorName = "Look Tester", Text = "Текст на превода." };
+            db.Translations.Add(t);
+            await db.SaveChangesAsync();
+            return t.Id;
+        });
+
+        var pages = new (string Url, string ActiveTab)[]
+        {
+            ("/AdminBooks", "/AdminBooks"), ("/AdminBooks/Create", ""), ($"/AdminBooks/Edit/{bookId}", ""), ($"/AdminBooks/Delete/{bookId}", ""),
+            ("/AdminUsers", "/AdminUsers"), ("/Admin", "/Admin"), ($"/Admin/Review/{translationId}", "/Admin"),
+        };
+        foreach (var (url, activeTab) in pages)
+        {
+            var html = await admin.PageAsync(url);
+            Assert.Contains("<body class=\"vibe video\">", html);                                   // dark look with the video
+            Assert.Contains("hf_20260809_012548_ef22562c-c0ae-4816-ad9d-f8922af4e6a7.mp4", html);
+            Assert.Contains("class=\"vh-nav\"", html);                                              // the shared header
+            if (activeTab != "")
+            {
+                // tabs between the admin pages, with this page's tab highlighted
+                Assert.Contains("aria-label=\"Admin pages\"", html);
+                Assert.Contains($"class=\"admin-tab active\" aria-current=\"page\" href=\"{activeTab}\"", html);
+            }
+        }
+        Assert.Contains("Текст на превода.", await admin.TextAsync($"/Admin/Review/{translationId}"));   // the text to review is shown
+    }
 
     [Fact]
     public async Task Visitors_are_sent_to_log_in_and_normal_users_are_refused()
