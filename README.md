@@ -83,7 +83,7 @@ Admin uploads go to **Supabase Storage** when these two settings are present, an
 On your PC set them with `dotnet user-secrets set "Storage:Supabase:Url" "..."` (and the same for the key); on Render use `Storage__Supabase__Url` and `Storage__Supabase__Key`.
 
 - The secret key gives full access to the project and skips all access rules. Keep it on the server: only in user secrets and Render's environment, never in the repo, the browser or a chat.
-- On start the app creates the bucket as a **public** bucket if it does not exist, and logs `Uploads: Supabase Storage bucket "uploads" ...`. Public means anyone with a file's link can open it, which is what covers and the English PDFs need.
+- On start the app creates the bucket as a **public** bucket if it does not exist, and logs `Uploads: Supabase Storage bucket "uploads" ...`. Public means anyone with a file's link can open it, which is what covers and the English and Bulgarian PDFs need.
 - If the bucket already exists but is private, the app logs a warning: make it public in Supabase (Storage > the bucket > Edit bucket).
 - Files get random names. Replacing or removing a cover or PDF, or deleting a book, deletes its old file from the bucket. If storage refuses an upload (for example a file larger than the project allows), the admin sees a message and the book is not changed.
 - Books whose files were uploaded before this was set up point at `/uploads/...` files that may no longer exist; upload those covers again.
@@ -154,7 +154,7 @@ How it behaves (`Areas/Identity/Pages/Account/ExternalLogin.cshtml.cs`, which re
 - **Manage books**: add, edit and delete books.
   - Fields: title, author, nationality (suggests existing ones), year first published, original language, summary.
   - **Hidden**: a hidden book is left out of the library and search, and only admins can open its page. Use it to prepare a book before publishing it.
-  - Optional cover image (.png, .jpg, .webp) and English PDF. SVG covers are not accepted because they can contain scripts.
+  - Optional cover image (.png, .jpg, .webp), English PDF and existing Bulgarian translation PDF. SVG covers are not accepted because they can contain scripts.
   - Uploads are saved in Supabase Storage (or `wwwroot/uploads/` without it, see Uploads) under random names. PDFs must start with the `%PDF` header. Replaced or deleted uploads are removed from disk. The seeded files in `wwwroot/covers` and `wwwroot/pdfs` are never deleted.
   - Deleting a book also deletes its translations; the confirmation page says how many.
 - **Users**: search users by email and see their role, status and number of translations.

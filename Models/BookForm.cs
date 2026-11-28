@@ -37,13 +37,20 @@ public class BookForm
     [Display(Name = "English PDF")]
     public IFormFile? Pdf { get; set; }
 
+    [Display(Name = "Bulgarian translation PDF")]
+    public IFormFile? BulgarianPdf { get; set; }
+
     [Display(Name = "Remove current cover")]
     public bool RemoveCover { get; set; }
 
-    [Display(Name = "Remove current PDF")]
+    [Display(Name = "Remove current English PDF")]
     public bool RemovePdf { get; set; }
+
+    [Display(Name = "Remove current Bulgarian PDF")]
+    public bool RemoveBulgarianPdf { get; set; }
 
     // Shown on the edit page only; never read back from the post.
     public string? CurrentCoverUrl { get; set; }
     public string? CurrentPdf { get; set; }
+    public string? CurrentBulgarianPdf { get; set; }
 }

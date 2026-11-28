@@ -27,12 +27,14 @@ public class AdminBooksTests(AppFactory app) : IClassFixture<AppFactory>
     }
 
     [Fact]
-    public async Task Admin_adds_a_book_with_cover_pdf_year_and_language()
+    public async Task Admin_adds_a_book_with_cover_and_both_language_pdfs()
     {
         var admin = await app.AdminAsync();
         using var res = await admin.PostFormAsync("/AdminBooks/Create", "/AdminBooks/Create",
             BookFields("Added With Files", "1925", "Bulgarian"),
-            ("Cover", "cover.png", "image/png", TestFiles.Png), ("Pdf", "book.pdf", "application/pdf", TestFiles.Pdf));
+            ("Cover", "cover.png", "image/png", TestFiles.Png),
+            ("Pdf", "book.pdf", "application/pdf", TestFiles.Pdf),
+            ("BulgarianPdf", "book-bg.pdf", "application/pdf", TestFiles.Pdf));
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
 
         var book = await app.DbAsync(db => db.Books.SingleAsync(b => b.Title == "Added With Files"));
@@ -41,6 +43,10 @@ public class AdminBooksTests(AppFactory app) : IClassFixture<AppFactory>
         Assert.False(book.Hidden);
         Assert.True(app.Storage.Files.ContainsKey(book.CoverUrl!));
         Assert.True(app.Storage.Files.ContainsKey(book.EnglishPdf!));
+        Assert.True(app.Storage.Files.ContainsKey(book.BulgarianPdf!));
+        var details = await app.NewBrowser().PageAsync($"/Books/Details/{book.Id}");
+        Assert.Contains("Read Bulgarian PDF", details);
+        Assert.Contains(book.BulgarianPdf!, details);
         Assert.Contains("Added With Files", await app.NewBrowser().PageAsync("/Library"));
     }
 
@@ -59,11 +65,16 @@ public class AdminBooksTests(AppFactory app) : IClassFixture<AppFactory>
                    ("Pdf", "fake.pdf", "application/pdf", TestFiles.NotAPdf)))
             Assert.Contains("must be a PDF file", await pdf.Content.ReadAsStringAsync());
 
+        using (var bgPdf = await admin.PostFormAsync("/AdminBooks/Create", "/AdminBooks/Create", BookFields("Bad Bulgarian PDF"),
+                   ("BulgarianPdf", "fake.pdf", "application/pdf", TestFiles.NotAPdf)))
+            Assert.Contains("Bulgarian translation must be a PDF file", await bgPdf.Content.ReadAsStringAsync());
+
         using (var svg = await admin.PostFormAsync("/AdminBooks/Create", "/AdminBooks/Create", BookFields("Bad Cover"),
                    ("Cover", "cover.svg", "image/svg+xml", "<svg/>"u8.ToArray())))
             Assert.Contains("must be a .png, .jpg or .webp", await svg.Content.ReadAsStringAsync());
 
-        Assert.False(await app.DbAsync(db => db.Books.AnyAsync(b => b.Title == "Bad Year" || b.Title == "Bad Pdf" || b.Title == "Bad Cover")));
+        Assert.False(await app.DbAsync(db => db.Books.AnyAsync(b =>
+            b.Title == "Bad Year" || b.Title == "Bad Pdf" || b.Title == "Bad Bulgarian PDF" || b.Title == "Bad Cover")));
     }
 
     [Fact]
@@ -71,13 +82,15 @@ public class AdminBooksTests(AppFactory app) : IClassFixture<AppFactory>
     {
         var admin = await app.AdminAsync();
         await admin.PostFormAsync("/AdminBooks/Create", "/AdminBooks/Create", BookFields("To Edit"),
-            ("Cover", "a.png", "image/png", TestFiles.Png));
+            ("Cover", "a.png", "image/png", TestFiles.Png),
+            ("BulgarianPdf", "a-bg.pdf", "application/pdf", TestFiles.Pdf));
         var before = await app.DbAsync(db => db.Books.SingleAsync(b => b.Title == "To Edit"));
 
         var fields = BookFields("Edited Title", "1999", "English", hidden: true);
         fields["Id"] = before.Id.ToString();
         using var res = await admin.PostFormAsync($"/AdminBooks/Edit/{before.Id}", "/AdminBooks/Edit", fields,
-            ("Cover", "b.png", "image/png", TestFiles.Png));
+            ("Cover", "b.png", "image/png", TestFiles.Png),
+            ("BulgarianPdf", "b-bg.pdf", "application/pdf", TestFiles.Pdf));
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
 
         var after = await app.DbAsync(db => db.Books.SingleAsync(b => b.Id == before.Id));
@@ -85,9 +98,22 @@ public class AdminBooksTests(AppFactory app) : IClassFixture<AppFactory>
         Assert.Equal(1999, after.Year);
         Assert.True(after.Hidden);
         Assert.NotEqual(before.CoverUrl, after.CoverUrl);
+        Assert.NotEqual(before.BulgarianPdf, after.BulgarianPdf);
         Assert.False(app.Storage.Files.ContainsKey(before.CoverUrl!));
+        Assert.False(app.Storage.Files.ContainsKey(before.BulgarianPdf!));
         Assert.True(app.Storage.Files.ContainsKey(after.CoverUrl!));
+        Assert.True(app.Storage.Files.ContainsKey(after.BulgarianPdf!));
         Assert.DoesNotContain("Edited Title", await app.NewBrowser().PageAsync("/Library"));
+
+        var removeFields = BookFields("Edited Title", "1999", "English", hidden: true);
+        removeFields["Id"] = after.Id.ToString();
+        removeFields["RemoveBulgarianPdf"] = "true";
+        using var removed = await admin.PostFormAsync($"/AdminBooks/Edit/{after.Id}", "/AdminBooks/Edit", removeFields);
+        Assert.Equal(HttpStatusCode.Redirect, removed.StatusCode);
+
+        var withoutBulgarianPdf = await app.DbAsync(db => db.Books.SingleAsync(b => b.Id == after.Id));
+        Assert.Null(withoutBulgarianPdf.BulgarianPdf);
+        Assert.False(app.Storage.Files.ContainsKey(after.BulgarianPdf!));
     }
 
     [Fact]
@@ -95,7 +121,8 @@ public class AdminBooksTests(AppFactory app) : IClassFixture<AppFactory>
     {
         var admin = await app.AdminAsync();
         await admin.PostFormAsync("/AdminBooks/Create", "/AdminBooks/Create", BookFields("To Delete"),
-            ("Cover", "c.png", "image/png", TestFiles.Png));
+            ("Cover", "c.png", "image/png", TestFiles.Png),
+            ("BulgarianPdf", "c-bg.pdf", "application/pdf", TestFiles.Pdf));
         var book = await app.DbAsync(db => db.Books.SingleAsync(b => b.Title == "To Delete"));
 
         var user = await app.NewUserAsync("translator-del@test.local");
@@ -110,5 +137,6 @@ public class AdminBooksTests(AppFactory app) : IClassFixture<AppFactory>
         Assert.False(await app.DbAsync(db => db.Books.AnyAsync(b => b.Id == book.Id)));
         Assert.Equal(0, await app.DbAsync(db => db.Translations.CountAsync(t => t.BookId == book.Id)));
         Assert.False(app.Storage.Files.ContainsKey(book.CoverUrl!));
+        Assert.False(app.Storage.Files.ContainsKey(book.BulgarianPdf!));
     }
 }
