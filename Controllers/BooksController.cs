@@ -12,6 +12,8 @@ namespace BookLibrary.Controllers;
 
 public class BooksController : Controller
 {
+    const long MaxTranslationUploadBytes = 11L * 1024 * 1024;
+
     private readonly ApplicationDbContext _db;
     public BooksController(ApplicationDbContext db) => _db = db;
 
@@ -68,6 +70,12 @@ public class BooksController : Controller
         var book = await _db.Books.FindAsync(id);
         if (book == null || !CanSee(book)) return NotFound();
         if (await HasPendingAsync(id)) return AlreadyPending(id);
+
+        if (file?.Length > MaxTranslationUploadBytes)
+        {
+            ModelState.AddModelError("", "The file must be 11 MB or smaller. Please choose a smaller .docx or PDF file.");
+            return View(book);
+        }
 
         string text;
         try { text = file == null ? "" : ExtractText(file); } catch { text = ""; }

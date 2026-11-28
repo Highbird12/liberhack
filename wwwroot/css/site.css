@@ -640,6 +640,70 @@ a:hover {
     line-height: 1.7;
 }
 
+body.book-details-theme {
+    background-color: #1e1e1e !important;
+    color: #d4d4d4;
+}
+
+body.book-details-theme .navbar {
+    background-color: #1e1e1e !important;
+    border-bottom-color: #3c3c3c;
+}
+
+body.book-details-theme .navbar-brand {
+    color: #d4d4d4 !important;
+}
+
+body.book-details-theme .navbar .nav-link {
+    color: #a0a0a0 !important;
+}
+
+body.book-details-theme .navbar .nav-link:hover {
+    color: #d4d4d4 !important;
+}
+
+body.book-details-theme h1,
+body.book-details-theme h2,
+body.book-details-theme h3,
+body.book-details-theme h4 {
+    color: #d4d4d4;
+}
+
+body.book-details-theme main a:not(.btn) {
+    color: #3794ff;
+}
+
+body.book-details-theme main a:not(.btn):hover {
+    color: #75beff;
+}
+
+body.book-details-theme .book-details-cover {
+    background: #252526;
+}
+
+body.book-details-theme .book-details-cover p,
+body.book-details-theme .book-details-byline,
+body.book-details-theme .book-ai-section p {
+    color: #a0a0a0;
+}
+
+body.book-details-theme .book-ai-panel {
+    background: #252526;
+    border-color: #3c3c3c;
+}
+
+body.book-details-theme .book-ai-section {
+    border-color: #3c3c3c;
+}
+
+body.book-details-theme .book-translation-text {
+    color: #d4d4d4;
+}
+
+body.book-details-theme hr {
+    color: #858585;
+}
+
 @media (min-width: 768px) {
     .book-details-grid {
         grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
