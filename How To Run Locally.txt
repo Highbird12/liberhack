@@ -1,0 +1,7 @@
+dotnet user-secrets init
+dotnet user-secrets set "ConnectionStrings:Default" 'Host=aws-0-eu-west-1.pooler.supabase.com;Port=5432;Database=postgres;Username=postgres.eqckescioqdcuayobnrn;Password=NEW-DB-PASSWORD;SSL Mode=Require;Trust Server Certificate=true'
+dotnet user-secrets set "Admin:Email" "you@example.com"
+dotnet user-secrets set "Admin:Password" "CHOOSE-A-PASSWORD"
+dotnet user-secrets list
+dotnet dev-certs https --trust
+dotnet run
